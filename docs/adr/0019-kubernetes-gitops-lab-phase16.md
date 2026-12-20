@@ -1,6 +1,6 @@
 # ADR-0019 — Post-Core Kubernetes/GitOps Lab (Phase 16: Minikube → Hetzner k3s)
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0020](0020-project-1-closure-compose-and-future-k8s-project.md) (2026-12-20) — the Kubernetes/GitOps lab is removed from Project 1 and deferred to a separate future project (Project 2). The technical charter below is kept as the starting reference for that future project.
 **Date:** 2026-12-16
 **Context:** Student decision (2026-12-16) after completing the database
 foundations discussion (ADR-0018). Extends route v2.1 (ADR-0016) with a

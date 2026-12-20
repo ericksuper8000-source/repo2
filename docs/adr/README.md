@@ -46,7 +46,8 @@ Do **not** write an ADR for routine tasks ("installed a text editor").
 | 0015 | Accepted | [Application definition: Deploy Journal](0015-application-deploy-journal.md) |
 | 0016 | Accepted | [Product-first engineering & phase order v2.1](0016-product-first-phase-order-v21.md) |
 | 0018 | Accepted | [Database operation model: versioned baseline, private volume, tested backups](0018-database-operation-model.md) |
-| 0019 | Accepted | [Post-core Kubernetes/GitOps lab (Phase 16: Minikube → Hetzner k3s)](0019-kubernetes-gitops-lab-phase16.md) |
+| 0019 | Superseded by 0020 | [Post-core Kubernetes/GitOps lab (Phase 16: Minikube → Hetzner k3s)](0019-kubernetes-gitops-lab-phase16.md) — moved to a future separate project |
+| 0020 | Accepted | [Re-scope route v2.3: Project 1 closes on the Compose stack; Kubernetes/GitOps moves to a future separate project](0020-project-1-closure-compose-and-future-k8s-project.md) |
 
 ## Naming & workflow
 

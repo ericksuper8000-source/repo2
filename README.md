@@ -168,11 +168,17 @@ screenshots/           Evidence per stage (pipeline, HTTPS, dashboards, alert dr
 
 ## Project status
 
-Phases 0–14 are complete: Deploy Journal product, CI/CD v2, Terraform/Ansible server,
-CD over SSH with rollback, hardening (HTTPS, persistence, log limits, secrets, backups),
-and observability with alerting. The final phase (portfolio packaging) is this README,
-releases and curation; a separate Kubernetes/GitOps lab (Minikube → k3s) is planned as
-a post-core extension.
+The production path is complete and running on Docker Compose: Deploy Journal product,
+CI/CD v2, Terraform/Ansible server, CD over SSH with rollback, hardening (HTTPS,
+persistence, log limits, secrets, backups + automated off-site copy), and observability
+with alerting. Portfolio v1 is published — this README, MIT license, CHANGELOG, release
+v1.2.0 and a curated repository.
+
+The project closes on the Compose stack (ADR-0020, route v2.3). The remaining work is
+depth, not new platforms: deep mastery & interview defense, a professional-practices
+lab on this stack (load, failure injection, incident response on isolated copies) and
+the final portfolio update with video and articles. A Kubernetes/GitOps lab
+(Minikube → k3s) is intentionally deferred to a separate future project.
 
 ## License
 

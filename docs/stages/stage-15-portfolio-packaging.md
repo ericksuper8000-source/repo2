@@ -1,18 +1,21 @@
 # Stage 15 — Portfolio & Interview Packaging
 
-> **Phase:** Phase 15 — Portfolio (route v2.2)
+> **Phase:** Phase 15 — Portfolio v1 (route v2.3)
 > **Estimated duration:** 2–3 sessions
-> **Status:** 🔄 In progress — **Session 1 (README v2 & repository polish) COMPLETE
-> 2026-12-20** and **Session 2 (curation, ADR-0014) COMPLETE 2026-12-20**; Session 3
-> (evidence/video/rehearsal) pending. Repo renamed `ci-cd-pipeline-labs`; release
-> **v1.2.0** with GitHub Releases for all four tags; internal AI/planning docs moved
-> out of the public repo; gitleaks clean (419 commits, 0 leaks); GitLab stays a
-> private backup/validation mirror. Evidence: GitHub Releases page, tagged commit
-> `b5277e0`, CI runs 50663935754 (develop) + 50664638522 (tag v1.2.0),
-> `screenshots/stage-15/session-2/01-gitleaks-full-history.txt`.
-> **Prerequisites:** Stages 09–14 complete. ADR-0014 (public curation).
-> The Kubernetes/GitOps lab (ADR-0019) is **Phase 16**, after this portfolio v1;
-> its evidence folds into a final portfolio update there.
+> **Status:** ✅ **Complete — Portfolio v1 (2026-12-20)** — **Session 1 (README v2 &
+> repository polish)** and **Session 2 (curation, ADR-0014)** done. **Session 3
+> (evidence/demo/rehearsal) was re-scoped by [ADR-0020](../adr/0020-project-1-closure-compose-and-future-k8s-project.md):**
+> real evidence & final architecture/video → **Phase 19** (Final Portfolio,
+> Publication); interview rehearsal → **Phase 17** (Deep Mastery & Interview
+> Defense); professional practices evidence → **Phase 18** (Professional Practices
+> Lab). The Kubernetes/GitOps lab moved to a future separate project (Project 2).
+> Repo renamed `ci-cd-pipeline-labs`; release **v1.2.0** with GitHub Releases for all
+> four tags; internal AI/planning docs moved out of the public repo; gitleaks clean
+> (419 commits, 0 leaks); GitLab stays a private backup/validation mirror. Evidence:
+> GitHub Releases page, tagged commit `b5277e0`, CI runs 50663935754 (develop) +
+> 50664638522 (tag v1.2.0), `screenshots/stage-15/session-2/01-gitleaks-full-history.txt`.
+> **Prerequisites:** Stages 09–14 complete. ADR-0014 (public curation), ADR-0020
+> (Project 1 closure / route v2.3).
 
 ---
 
@@ -102,22 +105,29 @@ of their attention before they decide whether to invite you to a technical inter
       `screenshots/stage-15/session-2/01-gitleaks-full-history.txt`. The CI `security`
       job also scans the full history on every push (green on all runs above).
 
-### Session 3 — Evidence, demo, rehearsal
+### Session 3 — Evidence, demo, rehearsal → RE-SCOPED (ADR-0020, 2026-12-20)
 
-- [ ] Real screenshots/GIF/video: pipeline green, registries, `terraform plan`, HTTPS
-      padlock, Grafana dashboards, alert received, restore drill
-- [ ] Final architecture diagram + 5-minute walkthrough video (Loom-style, free)
-- [ ] Interview rehearsal: walk the repo phase by phase; answer every ADR question and
-      every learning-roadmap competency; mentor rival pass
-- [ ] Kubernetes stretch scheduled as Phase 16 (ADR-0019): Minikube multi-node
-      → Hetzner k3s lab with timed failure drills; evidence lands in the final
-      portfolio update at Phase 16 close-out
+> **Not lost — moved.** This session's items now live in the final phases of route
+> v2.3 (ADR-0020):
+>
+> - Real screenshots/GIF/video (pipeline green, registries, `terraform plan`, HTTPS,
+>   Grafana dashboards, alert received, restore drill) + any practices-lab evidence
+>   → **Phase 19 — Final Portfolio, Publication & Interview Readiness**
+> - Final architecture diagram + 5-minute walkthrough video → **Phase 19**
+> - Interview rehearsal (walk the repo phase by phase; every ADR question and
+>   competency; mentor rival pass) → **Phase 17 — Deep Mastery & Interview Defense**
+>   and the final rival pass in **Phase 19**
+> - Resilience/load/failure evidence → **Phase 18 — Professional Practices Lab**
+> - Kubernetes/GitOps lab (was scheduled as Phase 16) → **removed from Project 1**;
+>   future separate **Project 2** (charter kept in internal memory
+>   `future-project-2/`)
 
-### Close-out
+### Close-out (Portfolio v1 — 2026-12-20)
 
-- [ ] Final portfolio review with the mentor (rival pass)
-- [ ] Execution plan Phase 15 checkboxes + Current Status updated
-- [ ] Memory folder synced to `C:\Repo2`
+- [x] Execution plan (internal) updated: Phase 15 complete as Portfolio v1
+- [x] Memory folder synchronized (internal working docs; public mirror curated)
+- [→] Final portfolio review with the mentor (rival pass) — moved to **Phase 19**
+      (ADR-0020)
 
 ---
 
@@ -142,11 +152,12 @@ of their attention before they decide whether to invite you to a technical inter
 
 ### Evidence
 
-- [ ] Public README v2 live on GitHub
-- [ ] Releases + tags + LICENSE + CHANGELOG
-- [ ] Demo video link
-- [ ] gitleaks clean report
-- [ ] Session log + execution plan updated; memory folder synced
+- [x] Public README v2 live on GitHub (`ericksuper8000-source/ci-cd-pipeline-labs`)
+- [x] Releases + tags + LICENSE + CHANGELOG (v1.0.0, v1.0.1, v1.1.0, v1.2.0; MIT)
+- [→] Demo video link — **moved to Phase 19** (after professional practices)
+- [x] gitleaks clean report (`screenshots/stage-15/session-2/01-gitleaks-full-history.txt`)
+- [x] Session log + execution plan updated; memory folder synced
 
-> 🏁 **Project complete.** The portfolio is a curated repo, a live demo, and a student
-> who can defend every decision.
+> 🚀 **Portfolio v1 complete.** Route v2.3 (ADR-0020) next: **Phase 17 — Deep Mastery
+> & Interview Defense → Phase 18 — Professional Practices Lab → Phase 19 — Final
+> Portfolio, Publication & Interview Readiness.** Project 1 ends after Phase 19.

@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Route v2.3 (ADR-0020): Project 1 closes on the Compose stack; the Kubernetes/GitOps
+  lab is deferred to a separate future project. Remaining phases: deep mastery &
+  interview defense, professional-practices lab (resilience, load, incident response
+  on the existing stack) and final portfolio/publication.
+
 ## [1.2.0] - 2026-12-20
 
 Production release: CD over SSH, hardening, observability and portfolio packaging.
