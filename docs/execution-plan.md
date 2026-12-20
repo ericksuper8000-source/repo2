@@ -36,8 +36,8 @@ stages — it tells you exactly where the project is and what to do next.
   drills earn promotion. HA honesty: ≥2 real nodes required for inter-server
   HA claims; single-node Hetzner = Minikube simulation, labelled as such.
 - **Current phase:** **Phase 15 — Portfolio & Interview packaging** (next; route v2.2).
-  **Phase 14 is COMPLETE (2026-12-20)**; Phases 0–14 done (Phase 13: one scheduled
-  off-site backup remote pending the student's free account). Stage:
+  **Phases 0–14 COMPLETE (operational scope, 2026-12-20)** — including the automated
+  off-site backup pull to the workstation (E:). Stage:
   `docs/stages/stage-15-portfolio-packaging.md`.
 - **Current stage / task:** **Phase 14 CLOSED — Stage 14 Session 4 COMPLETE
   (2026-12-20):** log strategy documented in `docs/runbook-logs.md` (where to look for
@@ -107,7 +107,8 @@ stages — it tells you exactly where the project is and what to do next.
   server `.env` re-verified `deploy:deploy` 600, no tracked secret files, scopes +
   rotation documented in `docs/runbook-secrets.md`. Production untouched/healthy.
   Evidence `screenshots/stage-13/session-2/00-pre-state.txt` + `01-persistence-log-limits.txt`.
-  **Phase 13 Session 3 complete (2026-12-20, scheduled off-site pending account):**
+  **Phase 13 Session 3 complete (2026-12-20, scheduled off-site pending account —
+  closed later the same day: automated pull to workstation E:, see later note):**
   nightly encrypted `pg_dump` cron as `deploy` (03:15, retention 7, AES-256/pbkdf2;
   source `scripts/pg-backup.sh`, procedure `docs/runbook-backups.md`); first dump
   verified (1,632 bytes, sha recorded); **restore drill 3.6 s** into a throwaway
@@ -125,12 +126,13 @@ stages — it tells you exactly where the project is and what to do next.
   healthy throughout. Evidence `screenshots/stage-14/session-1/00-pre-state.txt` …
   `05-public-status.txt`.
 - **Where we are right now (running record — updated 2026-12-20):**
-  - **Done:** Phases 0–13 complete (operational scope; Phase 13 pending only the
-    scheduled off-site backup remote, needs the student's free account). Phase 9
+  - **Done:** Phases 0–14 complete (operational scope, 2026-12-20). Phase 9
     closed 2026-12-18 (Deploy Journal product, CI/CD v2, releases `v1.0.1`/`v1.1.0`,
     local demo deployment id 2); Phase 12 CD over SSH + rollback drill done
     2026-12-19/20; Phase 13 hardening (HTTPS, persistence, logs, secrets, backups +
-    restore drill) done 2026-12-20.
+    restore drill + automated off-site pull to workstation E:) done 2026-12-20;
+    Phase 14 observability (Kuma, metrics stack, dashboards, alert rules + email
+    alerts + drill, logs runbook) done 2026-12-20.
   - **Phase 10 / Stage 10 — operational on the owned Hetzner server**
     (`ubuntu-4gb-fsn1-1`, CX23, `x86_64`, Ubuntu 26.04.1 LTS, 1 node):
     - Session 0 closed — server inventoried by SSH and **adopted** in Terraform
@@ -712,8 +714,21 @@ stages — it tells you exactly where the project is and what to do next.
   CD auto-deploy `/opt/repo2` `IMAGE_TAG=36cac7e9`, journal **id 13**
   (`github-actions`); 9 repo2 containers up, production healthy. `master`
   fast-forwarded `f4578e9→36cac7e` on both remotes; six refs verified at `36cac7e`,
-  parity empty. This traceability commit is pushed the same way (its tag auto-deploys
-  next, expected journal id 14).
+  parity empty. The traceability commit `071f493` was then pushed the same way
+  (`develop` + `master`, both remotes): GitHub Actions run **50658971987 success**
+  → CD auto-deploy `/opt/repo2` `IMAGE_TAG=071f493a`, journal **id 14**
+  (`github-actions`); all six refs at `071f493`, parity empty.
+- **2026-12-20 — Phase 13 pending closed (student-requested, simplest option):**
+  automated off-site backup pull without new accounts — Windows Scheduled Task
+  `Repo2 Offsite Backup Pull` (daily 09:00 + at logon, `StartWhenAvailable`) runs
+  `wsl.exe -u root -- bash /mnt/c/Repo2/scripts/pull-backup-offsite.sh`; destination
+  `E:\Datos\IA\CICD - Project\backups\` (**E: drive — backup data kept off C:**);
+  sha256 checked against the server, newest 7 kept, log `offsite-pull.log`. Verified:
+  direct run exit 0, Task Scheduler run `LastTaskResult=0`, next run 2026-12-21
+  09:00. Phase 13 now ✅ complete (operational scope); cloud R2/Drive optional via
+  `RCLONE_REMOTE` hook. Docs updated (runbook-backups, stage-13 report + reference
+  answers, ADR-0018 addendum, README/AGENTS/environment/stages index, session-log);
+  memory synced. Local `develop`, NOT pushed.
 
 ---
 
@@ -734,7 +749,7 @@ stages — it tells you exactly where the project is and what to do next.
 | SSH | ✅ Complete (Phase 8) |
 | VPS + IaC | 🔄 In progress (Phase 10 Session 0 closed + Session 1 complete: owned Hetzner adopted in Terraform `infra/`; clean `plan`, read-only token, `prevent_destroy`; repo2 isolated stack healthy in `/opt/repo2` on `127.0.0.1:8001`) |
 | Observability | ✅ Complete (Phase 14 — ADR-0011; Sessions 1–4 done 2026-12-20): Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + blackbox-exporter with 2 dashboards; 4 alert rules + email receiver (Gmail SMTP, Telegram swapped by decision) + **alert drill** (firing email +95 s, resolved +154.7 s); `docs/runbook-logs.md`; Loki deferred; screenshots in `screenshots/stage-14/session-4/` |
-| Backups | ✅ Complete (Stage 13 S3, 2026-12-20: nightly encrypted `pg_dump`, retention 7, restore drill 3.6 s, manual off-server copy sha-verified; scheduled off-site remote pending the student's free account) |
+| Backups | ✅ Complete (Stage 13 S3, 2026-12-20: nightly encrypted `pg_dump`, retention 7, restore drill 3.6 s; **off-site copy automated** — Windows Scheduled Task pulls the encrypted dump to the workstation E: daily 09:00 + logon, sha256-verified, retention 7, `scripts/pull-backup-offsite.sh`; cloud R2/Drive optional via ready `RCLONE_REMOTE` hook) |
 | Kubernetes/GitOps lab | ⬜ Planned (Phase 16 post-core stretch — ADR-0019; Minikube → Hetzner k3s) |
 
 ---
@@ -1194,17 +1209,25 @@ Next: Phase 13.
 - [x] Secrets: `.env` chmod 600 re-verified (`deploy:deploy`); token scopes +
       rotation documented in `docs/runbook-secrets.md` (ADR-0013)
 - [x] Backups done in Session 3 (2026-12-20): daily encrypted `pg_dump` cron 03:15
-      with retention 7 + **restore drill (3.6 s, verified)**; manual off-server copy
-      done/sha-verified. **Pending sub-item:** scheduled off-site copy to a **free**
-      target (Cloudflare R2 free 10 GB / Google Drive 15 GB via rclone) — needs the
-      student's account; `RCLONE_REMOTE` hook ready in `scripts/pg-backup.sh`
-- [ ] Watchtower stays a local CD simulation only; production redeploys are
-      pipeline-driven (ADR-0013)
-- [ ] Document + evidence + update state
+      with retention 7 + **restore drill (3.6 s, verified)**; **off-site copy
+      automated** (student choice: simplest zero-account option) — Windows Scheduled
+      Task `Repo2 Offsite Backup Pull` (daily 09:00 + at logon, catch-up) runs
+      `scripts/pull-backup-offsite.sh` → pulls the newest encrypted dump to
+      `E:\Datos\IA\CICD - Project\backups\` (disk E:, not C:), sha256 verified against
+      the server, retention 7, log `offsite-pull.log`; verified 2026-12-20
+      (`LastTaskResult=0`). Cloud R2/Drive remains optional via the ready
+      `RCLONE_REMOTE` hook in `scripts/pg-backup.sh`
+- [x] Watchtower stays a local CD simulation only; production redeploys are
+      pipeline-driven (ADR-0013) — Watchtower retired for the product stack; CD
+      only via the pipeline (verified in Phases 12–14)
+- [x] Document + evidence + update state (2026-12-20, Sessions 1–3 documented +
+      evidence; memory synced)
 
-**Status:** 🔄 In progress — Sessions 1–2 complete; Session 3 (backups + restore
-drill) complete 2026-12-20 **except** the scheduled off-site remote (pending student
-free-tier account; manual off-server copy proven). Next: Phase 14 (observability).
+**Status:** ✅ **COMPLETE (operational scope, 2026-12-20)** — Sessions 1–3 done:
+HTTPS via shared Caddy; persistence/logs/secrets; nightly encrypted backups +
+restore drill 3.6 s; off-site copy automated (Scheduled Task → workstation E:,
+sha-verified, daily + logon). Cloud R2/Drive optional via `RCLONE_REMOTE` hook.
+Phase 14 complete; next: Phase 15.
 
 ---
 

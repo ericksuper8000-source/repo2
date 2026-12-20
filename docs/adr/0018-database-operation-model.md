@@ -81,6 +81,18 @@ evidence: fresh-init in CI, `/health`, backup logs, and a restore-drill timing.
 - Open follow-up, not decided here: ORM/migration tooling (Session 4 stack
   derivation) and the exact object-storage target/retention values (Phase 13).
 
+## Addendum — off-site copy shape (2026-12-20, student decision)
+
+The scheduled off-site copy is implemented **without a cloud account**: a Windows
+Scheduled Task on the student's workstation (`Repo2 Offsite Backup Pull`, daily 09:00
++ at logon, catch-up if missed) pulls the newest encrypted dump from the server to
+`E:\Datos\IA\CICD - Project\backups\` (`scripts/pull-backup-offsite.sh`), verifies its
+sha256 against the server copy and keeps the newest 7. Zero cost, zero new accounts;
+the workstation on disk E: is the off-site target. The free-tier object store
+(Cloudflare R2 / Google Drive via rclone) remains an optional upgrade — the
+`RCLONE_REMOTE` hook stays ready in `scripts/pg-backup.sh`. RPO of the off-site copy
+is ≤ ~24 h while the PC is turned on daily.
+
 ## If It Disappeared
 
 The database would return to a manually created, single-machine artifact:

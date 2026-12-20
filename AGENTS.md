@@ -55,7 +55,7 @@ the **product-first principle** (ADR-0016). The route:
   Terraform v1.17.2 verified, `infra/` adopts the server (`import` ID 165029892, `plan`
   = `No changes`, Read-only API token in gitignored `.env`, `prevent_destroy`; write
   rejected 403). Repo2 isolated stack deployed in `/opt/repo2` (project `repo2`,
-  `127.0.0.1:8001`, image `36cac7e9`, journal ids 1–13, production untouched). Stage 11
+  `127.0.0.1:8001`, image `071f493a`, journal ids 1–14, production untouched). Stage 11
   Session 1 ✅ read-only Linux baseline 2026-12-19 (evidence
   `screenshots/stage-11/session-1/01-linux-baseline.txt`). Stage 11 Session 2 ✅ safe
   hardening applied with Ansible 2026-12-19 (`ansible/site.yml`, idempotent `changed=0`):
@@ -81,8 +81,12 @@ the **product-first principle** (ADR-0016). The route:
 `docs/runbook-secrets.md`. **Stage 13 Session 3 ✅ 2026-12-20**: nightly encrypted
 `pg_dump` cron (03:15, retention 7, `scripts/pg-backup.sh` +
 `docs/runbook-backups.md`), restore drill **3.6 s** verified, today's dump copied
-off-server (sha matched); scheduled rclone→R2/Drive remote **pending the student's
-free account** (hook ready). **Stage 14 Session 1 ✅ 2026-12-20**: Uptime Kuma
+off-server (sha matched); **off-site copy automated 2026-12-20**: Windows Scheduled
+Task `Repo2 Offsite Backup Pull` (daily 09:00 + at logon) runs
+`scripts/pull-backup-offsite.sh` → pulls the encrypted dump to
+`E:\Datos\IA\CICD - Project\backups\` (disk E:, not C:), sha256-verified, retention 7
+(verified `LastTaskResult=0`); cloud R2/Drive optional via the ready `RCLONE_REMOTE`
+hook. **Phase 13 ✅ complete (operational scope).** **Stage 14 Session 1 ✅ 2026-12-20**: Uptime Kuma
 `2.5.13` (loopback `8002`, volume `uptime_kuma_data`) provisioned headlessly;
 monitor of public `/health` every 60 s (UP) + public status page
 `status.repo2.<server-ip>.sslip.io/status/repo2` via the shared Caddy.

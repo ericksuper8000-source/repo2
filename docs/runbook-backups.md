@@ -71,21 +71,38 @@ state first, restore into `repo2-db-1` only with the same decrypt-pipe method,
 then verify `/health` + `/api/stats` before restarting traffic. Never delete
 the `repo2_postgres_data` volume as a "shortcut" (see `runbook-secrets.md`).
 
-## Off-site copies — status and pending step
+## Off-site copies — active: automated pull to the workstation (E:), 2026-12-20
 
-- **Done (2026-12-20):** the first encrypted dump was copied off-server to the
-  workstation memory folder (`backups/` there), sha256 verified identical to the
-  server copy (`OFFSERVER_COPY_MATCH=OK`).
-- **Pending (student decision):** the *scheduled* off-site remote from ADR-0018
-  (Cloudflare R2 free 10 GB or Google Drive via rclone). No rclone binary or
-  account exists on the server or workstation yet, and an account cannot be
-  created for the student here. The job already has the hook: when an account
-  exists, install/configure rclone on the server, set `RCLONE_REMOTE` (e.g.
-  `r2:repo2-backups`) in the cron environment, run one manual backup, and verify
-  with `rclone ls <remote>:repo2-backups`. Until then the nightly job is
-  local-only and the manual workstation copy is the off-site proof.
-- Dumps must never be committed to git or baked into images (`.gitignore`
-  covers `backups/`, `*.sql.gz`, `*.sql.gz.enc`, `*.dump`).
+- **What runs:** Windows Scheduled Task **`Repo2 Offsite Backup Pull`** on the
+  workstation executes
+  `wsl.exe -u root -- bash /mnt/c/Repo2/scripts/pull-backup-offsite.sh`
+  **daily at 09:00** and **at logon**, with *start as soon as possible after a missed
+  start*. The script SSHes as `mi-vps`, pulls the newest encrypted dump to
+  **`E:\Datos\IA\CICD - Project\backups\`** (disk **E:** — backup data is kept off
+  disk C:), compares its sha256 with the server copy (mismatch = error, no `OK`
+  line), keeps the newest **7** files there and appends
+  `OK file=… bytes=… sha256=… kept=… dest=E:` to `offsite-pull.log`. Zero accounts,
+  zero cost.
+- **Why this shape:** ADR-0018 wanted the copy off the server. The student chose the
+  simplest zero-account target (the workstation, E: drive) over a cloud account. A
+  cloud copy stays an optional upgrade: `scripts/pg-backup.sh` keeps the
+  `RCLONE_REMOTE` hook — with a free R2/Drive account + rclone on the server, set
+  `RCLONE_REMOTE` (e.g. `r2:repo2-backups`) in the cron and verify with
+  `rclone ls <remote>:repo2-backups`.
+- **Verified 2026-12-20:** direct run `exit 0`; run through Task Scheduler
+  `LastTaskResult=0` (next run 2026-12-21 09:00); log line
+  `OK file=deploy_journal-20261220-152609.sql.gz.enc bytes=1632 sha256=cb2e9c5d… kept=1 dest=E:`;
+  the file on E: already existed from the earlier manual copy (same sha256,
+  `OFFSERVER_COPY_MATCH=OK`).
+- **Honest limit:** the pull runs only when the PC is on; if it was off, the next
+  logon catches up (the dump on the server keeps updating nightly). RPO of the
+  off-site copy stays ≤ ~24 h as long as the PC is turned on at least once a day.
+- **Check from PowerShell:**
+  `Get-ScheduledTaskInfo -TaskName "Repo2 Offsite Backup Pull"` (`LastTaskResult` 0 = OK)
+  and `Get-Content "E:\Datos\IA\CICD - Project\backups\offsite-pull.log" -Tail 5`.
+  Manual run: `wsl -u root -- bash /mnt/c/Repo2/scripts/pull-backup-offsite.sh`.
+- Dumps must never be committed to git or baked into images (`.gitignore` covers
+  `backups/`, `*.sql.gz`, `*.sql.gz.enc`, `*.dump`).
 
 ## Failure checks
 
@@ -93,5 +110,6 @@ the `repo2_postgres_data` volume as a "shortcut" (see `runbook-secrets.md`).
 |---|---|
 | No new dump today | `crontab -l` (as `deploy`), `systemctl is-active cron`, tail `backups/backup.log` |
 | Job line without `OK` | Run the script manually as `deploy`; fix the cause (disk space `df -h /` first) |
+| Off-site copy missing/old on E: | PowerShell `Get-ScheduledTaskInfo -TaskName "Repo2 Offsite Backup Pull"` (LastTaskResult), tail `backups\offsite-pull.log`, run `wsl -u root -- bash /mnt/c/Repo2/scripts/pull-backup-offsite.sh` manually |
 | Restore decrypt fails | Wrong/missing `BACKUP_PASSPHRASE` — it must match the one used at dump time (server `.env` + workstation `.env`) |
 | Drill counts differ | Compare against live `/api/stats` taken at dump time; a dump legitimately lags the live DB by up to 24 h (RPO) |

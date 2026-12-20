@@ -79,6 +79,41 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Phase 13 pending CLOSED: automated off-site backup pull to workstation E: (Scheduled Task) — no accounts, no C: storage
+
+**Phase / Stage:** Phase 13 — Hardening · off-site backup follow-up (student asked
+"busca la manera más simple, sin mucha complicación… pero no lo hagas en el disco C").
+Local `develop` only, nothing pushed; no server-side infrastructure change.
+
+- **What was done:** created `scripts/pull-backup-offsite.sh` (WSL, workstation side):
+  SSH `mi-vps` → list newest `/opt/repo2/backups/daily/deploy_journal-*.sql.gz.enc`
+  → SCP to **`E:\Datos\IA\CICD - Project\backups\`** (disk **E:**; C: holds only the
+  ~2 KB script text inside the repo) → sha256 compared with the server copy (mismatch
+  = error, no OK line) → retention newest 7 on the PC → log line
+  `OK file=… bytes=… sha256=… kept=… dest=E:` in `offsite-pull.log`.
+- **Scheduled Task:** `Repo2 Offsite Backup Pull` registered for the current user
+  (non-admin) with triggers **daily 09:00** + **at logon**, `StartWhenAvailable`
+  (catch-up if missed), 10-min execution limit; action
+  `wsl.exe -u root -- bash /mnt/c/Repo2/scripts/pull-backup-offsite.sh`.
+- **Verified:** direct run exit 0 (`OK … sha256=cb2e9c5d… kept=1 dest=E:`); run via
+  Task Scheduler → `LastTaskResult=0`, next run 2026-12-21 09:00; log appended a
+  new OK line; manual copy from earlier already matched sha256.
+- **Result:** Phase 13 now ✅ **complete (operational scope)** — the last pending
+  item of Phase 13 is closed; cloud R2/Drive stays an optional upgrade via the ready
+  `RCLONE_REMOTE` hook in `scripts/pg-backup.sh`. Also fixed two stale Phase 13
+  checkboxes (Watchtower-only-local rule and Document+evidence) + stale status line.
+- **Docs updated locally (uncommitted):** `docs/runbook-backups.md` (off-site section
+  rewritten + failure-check row), `docs/stages/stage-13-hardening-https-backups.md`
+  (status ✅, off-site item ticked, report + Mentor Questions reference answers,
+  evidence ticks), `docs/adr/0018-database-operation-model.md` (addendum: off-site
+  copy shape), `README.md` (no pending sub-item; Phase 13 ✅; off-site automated;
+  scripts list), `AGENTS.md`, `docs/environment.md`, `docs/stages/README.md`,
+  `docs/execution-plan.md` (Phase 13 ✅, General Status Backups, repo-state note).
+  Memory folder synced.
+- **Next:** Phase 15 Session 1 — Portfolio & Interview packaging.
+
+---
+
 ## 2026-12-20 — Pushed: develop `36cac7e` to both remotes, CI/CD run 50658217616 green (deploy journal id 13), promoted to `master`
 
 **Phase / Stage:** publication of Phase 14 Sessions 3–4 work (email alerts + drill,
@@ -106,9 +141,11 @@ discipline kept: committed on `develop` first; `master` advanced by fast-forward
 - **`master` promotion:** `git push <remote> develop:master` fast-forward
   (`f4578e9→36cac7e`) on **both** remotes; local `master` updated; six refs verified
   at `36cac7e`, content parity diffs empty.
-- This traceability commit (current image/journal references updated: `36cac7e9`,
-  journal ids 1–13) is pushed the same way (`develop` + `master`, both remotes); its
-  own push auto-deploys its tag next (expected journal id 14).
+- The traceability commit `071f493` (current image/journal references updated to
+  `36cac7e9`, journal ids 1–13) was then pushed the same way (`develop` + `master`,
+  both remotes): GitHub Actions run **50658971987 = success** (lint/test/security/
+  docker/**deploy**) → CD auto-deployed `071f493a`, journal **id 14**
+  (`github-actions`); all six refs at `071f493`, parity diffs empty.
 
 ---
 

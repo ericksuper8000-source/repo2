@@ -2,9 +2,13 @@
 
 > **Phase:** Phase 13 — Hardening (route v2)
 > **Estimated duration:** 5–7 sessions
-> **Status:** 🔄 In progress — Sessions 1–2 done and **Session 3 (backups + restore
-> drill) done 2026-12-20 except the scheduled off-site remote** (pending a student
-> free-tier account decision; manual off-server copy proven). Evidence:
+> **Status:** ✅ **Complete (operational scope, 2026-12-20)** — Sessions 1–3 done:
+> HTTPS via the shared Caddy; persistence/logs/secrets; nightly encrypted backups +
+> restore drill 3.6 s; **scheduled off-site copy automated** to the workstation E:
+> drive via Windows Task Scheduler (`Repo2 Offsite Backup Pull`, daily 09:00 + at
+> logon, sha256-verified, retention 7; `scripts/pull-backup-offsite.sh`); cloud
+> R2/Drive remains an optional upgrade through the ready `RCLONE_REMOTE` hook.
+> Evidence:
 > `screenshots/stage-13/session-1/01-reverse-proxy-https.txt`,
 > `screenshots/stage-13/session-2/00-pre-state.txt` + `01-persistence-log-limits.txt`,
 > `screenshots/stage-13/session-3/00-pre-state.txt` + `01-backup-restore-drill.txt`
@@ -108,13 +112,16 @@ the data safe, and prove we can recover the database if the server dies tonight.
       run verified: 1,632 bytes, sha256 recorded in evidence. The encryption
       passphrase (`BACKUP_PASSPHRASE`) was provisioned to the server `.env` (600)
       and the workstation gitignored `.env` without ever being printed.
-- [ ] Off-site copy (rclone → R2/Drive free tier) — **manual off-server copy done**
-      2026-12-20 (today's encrypted dump copied to the workstation memory
-      `backups/` folder, sha256 identical to the server copy); **scheduled remote
-      pending**: no rclone/account exists on server or workstation (checked), and
-      creating a Cloudflare/Google account for the student is out of scope here.
-      The script already has the hook (`RCLONE_REMOTE`); setting it + `rclone`
-      config is the remaining student-credential step (see runbook-backups.md).
+- [x] Off-site copy — **automated pull to the workstation on E:** (student chose the
+      simplest zero-account option, 2026-12-20): Windows Scheduled Task
+      `Repo2 Offsite Backup Pull` (daily 09:00 + at logon, catch-up if missed) runs
+      `wsl.exe -u root -- bash /mnt/c/Repo2/scripts/pull-backup-offsite.sh`, which
+      pulls the newest encrypted dump to `E:\Datos\IA\CICD - Project\backups\`
+      (disk E:, **not** C:), compares sha256 with the server, keeps the newest 7 and
+      logs `OK …` in `offsite-pull.log`. Verified: direct run exit 0;
+      Task Scheduler run `LastTaskResult=0`, next 2026-12-21 09:00; manual off-server
+      copy of 2026-12-20 earlier sha-verified. Cloud R2/Drive remains an optional
+      upgrade: `RCLONE_REMOTE` hook still ready in `scripts/pg-backup.sh`.
 - [x] **Restore drill:** fresh throwaway `postgres:16` container (no ports) →
       decrypt + restore today's dump (`psql` exit 0) → verified **8 deployments,
       2 environments, id 8 = `brokendrill1/rollback`** → container removed.
@@ -124,50 +131,106 @@ the data safe, and prove we can recover the database if the server dies tonight.
 
 ### Close-out
 
-- [ ] Mentor Questions answered; evidence; session log; execution-plan updated
-- [ ] Memory folder synced to `C:\Repo2`
+- [x] Mentor Questions answered (reference answers below; student's own review
+      deferred per standing decision); evidence; session log; execution-plan updated
+      (Phase 13 ✅ complete)
+- [x] Memory folder synced to `C:\Repo2`
 
 ---
 
 ## Mentor Questions
 
 1. Why is the app never exposed directly to the internet?
+   - **Reference answer:** the app binds only `127.0.0.1:8001` on the host; the only
+     public listener is the reverse proxy (shared Caddy on 80/443), which forwards
+     by hostname (`repo2.<server-ip>.sslip.io` → `repo2-app-1:8000`) and terminates
+     TLS. One small, audited entry point; the app has no direct public port, and TLS
+     is configured in one place.
 2. Why do we need a hostname for HTTPS, and how do we get one for $0?
+   - **Reference answer:** Let's Encrypt issues certificates for **names**, not bare
+     IPs (the browser verifies the name in the certificate matches the URL). Free
+     option used: **sslip.io** — `repo2.<server-ip>.sslip.io` resolves to the server
+     IP with no account; Caddy requests/renews the Let's Encrypt certificate
+     automatically (issuer YE2, verify 0). Alternatives: DuckDNS/nip.io.
 3. What happens to the PostgreSQL data if the container is deleted — and why?
+   - **Reference answer:** nothing is lost: the data lives in the named Docker
+     volume `repo2_postgres_data`, not in the container layer. Proven by
+     `docker compose -p repo2 up -d --force-recreate`: both containers were
+     recreated and the journal stayed identical (8 deployments before/after, id 8
+     intact). Only deleting the volume itself would destroy the data.
 4. Why do log rotation limits protect the whole server?
+   - **Reference answer:** without limits a noisy container's `json-file` log grows
+     until the disk is full, and a full disk takes down **everything** on the VPS
+     (app, DB, Docker, SSH tooling). `max-size: 10m` × `max-file: 3` caps each Repo2
+     container at ~30 MB so one service cannot fill the shared disk.
 5. What does the restore drill prove that the backup alone does not?
+   - **Reference answer:** a backup file only proves a file exists. The drill proved
+     the whole chain works: decrypt with the stored passphrase → restore into a fresh
+     PostgreSQL → counts/rows match (8 deployments, 2 environments, id 8) → in
+     **3.6 s**. It validates the dump is readable, complete and restorable before an
+     emergency needs it.
 
-## Report (student fills after the session)
+## Report (recorded from the executed sessions, 2026-12-20)
 
 ### What I did
 
+- **S1:** added a site block for Repo2 to the shared Caddy (backup + validate +
+  graceful reload, no recreate), attached Caddy to `repo2_default` at runtime; free
+  sslip.io hostname + Let's Encrypt certificate; verified public HTTPS `/health` and
+  `/` (200) internally and externally (`ssl_verify_result=0`).
+- **S2:** force-recreate persistence proof (journal intact), `json-file` log limits
+  `10m`×`3` on both Repo2 services, secrets hygiene verified (`.env` 600, no tracked
+  secrets) + `docs/runbook-secrets.md`.
+- **S3:** nightly encrypted `pg_dump` cron (03:15, retention 7, AES-256/pbkdf2),
+  restore drill 3.6 s, manual off-server copy sha-verified, and the **automated
+  off-site pull to the workstation E: drive** (Windows Scheduled Task + script),
+  closing the last Phase 13 item.
+
 ### How it works / why
+
+Reverse proxy + TLS in one place, loopback-only app, named volume for data, log
+rotation to protect the disk, least-visibility secrets with rotation runbook, and
+backups that are encrypted, retained, copied off the server automatically and
+**restore-tested**. Together they turn "it runs" into "it can be trusted by strangers".
 
 ### Commands I used
 
 | Command | Why I used it |
 |---|---|
-| `curl https://…/health` | Verify HTTPS end-to-end |
-| `docker exec db pg_dump …` | Create the backup |
-| `docker compose down && up -d` | Prove the volume survives recreation |
+| `curl https://repo2.<server-ip>.sslip.io/health` | Verify HTTPS end-to-end (server + external) |
+| `docker exec caja-chica-bot-caddy-1 caddy validate --config /etc/caddy/Caddyfile` | Validate the shared proxy config before reload |
+| `docker exec caja-chica-bot-caddy-1 caddy reload --config /etc/caddy/Caddyfile` | Apply the new site without recreating production's Caddy |
+| `docker compose -p repo2 up -d --force-recreate` | Prove named-volume persistence while applying log limits |
+| `/opt/repo2/backups/pg-backup.sh` (cron 03:15) | Create the nightly encrypted dump |
+| `openssl enc -d … \| gunzip -c \| docker exec -i repo2-restore-drill psql …` | Restore the dump into a throwaway DB (drill) |
+| `Register-ScheduledTask "Repo2 Offsite Backup Pull" …` | Schedule the off-site pull (daily 09:00 + logon) |
+| `Start-ScheduledTask "Repo2 Offsite Backup Pull"` + `Get-ScheduledTaskInfo` | Prove the task runs (`LastTaskResult=0`) |
 
 ### Problems encountered
 
 | Problem | Investigation | Solution |
 |---|---|---|
-| … | … | … |
+| New Caddy site block could collide with the production stack on 80/443 | No second proxy possible; production Caddy owns the ports | Additive site block in the production Caddyfile + backup + `caddy validate` + graceful reload + runtime network connect (documented limitation) |
+| Server has no pip/venv (used in later monitoring work) | `ensurepip` missing | n/a here — noted for Phase 14 (bootstrap libs into `/tmp`, removed after) |
+| Scheduled off-site copy needed an external account | rclone/R2/Drive accounts absent | Student chose the simplest zero-account target: Windows Scheduled Task pulls the encrypted dump to E: (script + sha256 check + retention 7) |
 
 ### Lessons learned / self-explanation
 
-> In your own words: the three things that turn "it runs" into "it can be trusted by
-> strangers".
+> *Recorded reference (student's own words pending the deferred review):* security and
+> recoverability are layers: the app is not exposed directly, TLS lives at the single
+> entry point, data lives in a volume, logs are bounded, secrets are documented and
+> rotatable, and a backup only counts once the **restore** and an **off-site copy**
+> have been proven.
 
 ### Evidence
 
-- [ ] HTTPS certificate + rating screenshot
-- [ ] Volume persistence demo
-- [x] Backup job + restore drill (evidence in `screenshots/stage-13/session-3/`);
-      scheduled off-site remote pending account (manual copy proven)
-- [ ] Session log + execution plan updated; memory folder synced
+- [x] HTTPS certificate + verification: `screenshots/stage-13/session-1/01-reverse-proxy-https.txt`
+      (Let's Encrypt YE2, openssl verify 0, external curl) — SSL-Labs-style rating not taken
+- [x] Volume persistence demo: `screenshots/stage-13/session-2/01-persistence-log-limits.txt`
+      (force-recreate, 8 deployments before/after) + log limits verified
+- [x] Backup job + restore drill: `screenshots/stage-13/session-3/00-pre-state.txt`,
+      `01-backup-restore-drill.txt`; off-site pull automated & verified 2026-12-20
+      (`E:\Datos\IA\CICD - Project\backups\offsite-pull.log`, Task Scheduler `LastTaskResult=0`)
+- [x] Session log + execution plan updated; memory folder synced
 
 > 🚀 **Next:** Stage 14 — Observability & Alerting.

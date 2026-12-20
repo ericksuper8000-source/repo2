@@ -3,7 +3,7 @@
 > Turning a small Python application into a fully automated, containerized, multi-registry, production-deployed software delivery pipeline — stage by stage, publicly documented from day one.
 
 **Type:** Practical learning project + professional portfolio
-**Route:** v2.2 — Phases 0–14 complete (operational scope; one pending sub-item),
+**Route:** v2.2 — Phases 0–14 complete (operational scope),
 Phase 15 Portfolio next, Phase 16 pending
 **Language:** English (public documentation)
 
@@ -11,7 +11,7 @@ Phase 15 Portfolio next, Phase 16 pending
 
 ## Current Status — 2026-12-20
 
-- **Completed:** Phases 0–14 (operational scope; one pending sub-item noted below).
+- **Completed:** Phases 0–14 (operational scope).
   Deploy Journal product (FastAPI + PostgreSQL + timeline)
   + CI/CD v2 (lint/test/security/docker, Trivy, gitleaks, Dependabot, pre-commit, smoke
   test) publishing multi-arch images (`amd64` + `arm64`) to 3 registries; owned Hetzner
@@ -19,15 +19,16 @@ Phase 15 Portfolio next, Phase 16 pending
   Ansible (`ansible/`: `deploy` user, 2 GB swap, SSH keys-only, fail2ban, UFW, reboot
   window done); CD over SSH with healthcheck, rollback drilled (54.8 s) and runbook;
   hardening: public HTTPS, persistence + log limits + secrets runbook, nightly
-  encrypted `pg_dump` with retention 7 and a tested restore (3.6 s). **One pending
-  sub-item in Phase 13:** the *scheduled* off-site backup remote (R2/Drive via rclone)
-  needs the student's free-tier account — the job hook is ready
-  (`docs/runbook-backups.md`).
+  encrypted `pg_dump` with retention 7 and a tested restore (3.6 s), plus an
+  **automated off-site copy** to the workstation E: drive (Windows Scheduled Task
+  `Repo2 Offsite Backup Pull`, daily 09:00 + at logon, sha256-verified, retention 7,
+  `scripts/pull-backup-offsite.sh`; cloud R2/Drive optional via the ready
+  `RCLONE_REMOTE` hook — `docs/runbook-backups.md`).
 - **Running now (Repo2, `/opt/repo2`, Compose project `repo2`):**
-  - app `erickdev8/mi-app:36cac7e9` (latest automatic CD deploy, journal id 13) +
+  - app `erickdev8/mi-app:071f493a` (latest automatic CD deploy, journal id 14) +
     `postgres:16`; bound `127.0.0.1:8001` on the host (SSH tunnel) and public over
     **HTTPS** at `repo2.<server-ip>.sslip.io` via the shared Caddy; journal entries
-    id 1–13 (id 8 = rollback drill); production `caja-chica-bot` untouched.
+    id 1–14 (id 8 = rollback drill); production `caja-chica-bot` untouched.
   - **Observability (Phase 14):** Uptime Kuma `2.5.13` on loopback `8002` — monitor of
     the public `/health` every 60 s, UP — with public status page
     `status.repo2.<server-ip>.sslip.io/status/repo2`; metrics stack
@@ -45,8 +46,9 @@ Phase 15 Portfolio next, Phase 16 pending
   + architecture diagram, LICENSE/CHANGELOG/releases, curation, evidence pack,
   walkthrough video, interview rehearsal. Then Phase 16 Kubernetes/GitOps lab
   (post-core lab, ADR-0019).
-- **Deferred / pending decisions:** scheduled off-site backup remote (free account);
-  concept comprehension review (student decision: finish the project first).
+- **Deferred / pending decisions:** concept comprehension review (student decision:
+  finish the project first). Optional future upgrade: cloud off-site backup
+  (R2/Drive via rclone — hook ready).
 - **Runbooks:** [`docs/runbook-rollback.md`](docs/runbook-rollback.md) ·
   [`docs/runbook-secrets.md`](docs/runbook-secrets.md) ·
   [`docs/runbook-backups.md`](docs/runbook-backups.md) ·
@@ -178,7 +180,8 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 ├── schema.sql                    # PostgreSQL baseline (Phase 9 Session 1)
 ├── screenshots/                  # Evidence, one folder per stage
 ├── scripts/
-│   └── pg-backup.sh              # Stage 13: nightly encrypted pg_dump job (source of truth)
+│   ├── pg-backup.sh              # Stage 13: nightly encrypted pg_dump job (server source of truth)
+│   └── pull-backup-offsite.sh    # Stage 13: workstation off-site pull (Windows Scheduled Task)
 ├── test_app.py                   # Deploy Journal API/unit tests
 ├── test_principal.py             # Original Python tests
 └── .gitignore
@@ -211,7 +214,7 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 | 10 | VPS Provisioning with Terraform + cloud-init | ✅ Complete (operational, 2026-12-19) |
 | 11 | Linux Administration + Ansible | ✅ Complete (operational, 2026-12-19) |
 | 12 | Deployment: immutable tag, CD, rollback | ✅ Complete (core) — CD over SSH validated (runs #179/#180 + `b5feecd5`, journal ids 5–7); rollback drill 2026-12-20 (recovery 54.8 s, id 8); public-IP `/health` arrives with Phase 13 HTTPS |
-| 13 | Hardening: Nginx, HTTPS, backups | 🔄 Almost complete — Sessions 1–3 done 2026-12-20 (HTTPS via shared Caddy; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s + manual off-server copy); only the *scheduled* off-site remote is pending the student's free account |
+| 13 | Hardening: Nginx, HTTPS, backups | ✅ Complete (operational scope, 2026-12-20) — HTTPS via shared Caddy; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s; **off-site copy automated** (Scheduled Task → workstation E:, sha256-verified, daily + logon, retention 7); cloud R2/Drive optional via ready hook |
 | 14 | Observability & Alerting | ✅ Complete (2026-12-20) — Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + blackbox probe + 2 dashboards; 4 alert rules + email alerts + alert drill; logs runbook; screenshots |
 | 15 | Portfolio & Interview Packaging | 🔄 Current — next (README v2, curation, evidence pack, walkthrough, interview rehearsal) |
 | 16 | Kubernetes/GitOps Lab (Minikube → Hetzner k3s) | ⬜ Pending (post-core) |
@@ -256,19 +259,20 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
    owned Hetzner server adopted in `infra/` (Terraform, `import`, clean `plan`, zero
    incremental cost) and hardened with `ansible/` (`deploy` user, 2 GB swap, SSH
    keys-only, fail2ban, UFW active, reboot window done); Repo2 runs isolated in
-   `/opt/repo2` (project `repo2`, image `36cac7e9`, `postgres:16`, healthy,
-   `127.0.0.1:8001` via SSH tunnel, journal ids 1–13) with production
+   `/opt/repo2` (project `repo2`, image `071f493a`, `postgres:16`, healthy,
+   `127.0.0.1:8001` via SSH tunnel, journal ids 1–14) with production
    `caja-chica-bot` untouched. **Phase 12 core complete** — CD over SSH validated
    (`deploy` job in `ci.yml`, dedicated deploy key, GitHub secrets; pushes `e50f0e8`
    → id 5, `ad354e1` → id 6, `b5feecd` → id 7, `1de8efc` → id 9, `72f0454` → id 10,
-   `61bf503` → id 11, `36cac7e` → id 13; every push to `develop` auto-deploys) and **rollback drill practiced 2026-12-20**
+   `61bf503` → id 11, `36cac7e` → id 13, `071f493` → id 14; every push to `develop` auto-deploys) and **rollback drill practiced 2026-12-20**
    (recovery 54.8 s, journal id 8; `docs/runbook-rollback.md`). **Phase 13 Sessions
    1–3 done 2026-12-20** — public HTTPS via the shared Caddy + free sslip.io hostname
    (Let's Encrypt verified); persistence proof by force-recreate, log limits
    `10m`×`3`, secrets scopes/rotation (`docs/runbook-secrets.md`); nightly encrypted
-   `pg_dump` (cron retention 7), restore drill 3.6 s, manual off-server copy
-   sha-verified (`docs/runbook-backups.md`) — *scheduled* R2/Drive remote pending the
-   student's free account. **Phase 14 Sessions 1–4 done 2026-12-20** — Uptime Kuma
+   `pg_dump` (cron retention 7), restore drill 3.6 s, **off-site copy automated** to
+   the workstation E: drive (Windows Scheduled Task, daily 09:00 + logon, sha256
+   verified, retention 7, `scripts/pull-backup-offsite.sh`; `docs/runbook-backups.md`;
+   cloud R2/Drive optional via ready `RCLONE_REMOTE` hook). **Phase 14 Sessions 1–4 done 2026-12-20** — Uptime Kuma
    `2.5.13` (loopback `8002`, monitor `/health` every 60 s UP, public status page
    `status.repo2.<server-ip>.sslip.io/status/repo2`); metrics stack `cadvisor` +
    `node-exporter` → `prometheus` (15 s scrape, 7 d retention) → `alertmanager` →
