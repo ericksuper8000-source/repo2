@@ -90,8 +90,18 @@ monitor of public `/health` every 60 s (UP) + public status page
 `v0.55.1`, node-exporter `v1.13.1`, Prometheus `v3.17.0` (loopback 9090), Alertmanager
 `v0.35.1` (9093), Grafana `13.3.3` (3000, provisioned datasource + 2 dashboards);
 4/4 targets up, 15/15 panel queries with data; configs versioned in `monitoring/`.
-Local `develop` only — **never push without explicit request**. Next: Phase 14
-Session 3 (Telegram alerts + drill).
+**Stage 14 Session 3 ✅ 2026-12-20**: alerts + drill — channel **email (Gmail SMTP)**
+instead of Telegram (student decision; ADR-0011 addendum); 4 rules (`Repo2AppDown` via
+`blackbox-exporter:v0.30.0`, `Repo2DiskHigh`, `Repo2CpuHigh`,
+`Repo2ContainerRestartLoop`); alert drill: firing email +95.0 s, app healthy again
++100.9 s, resolved +116.0 s, resolved email +154.7 s; evidence
+`screenshots/stage-14/session-3/`.
+**Stage 14 Session 4 ✅ 2026-12-20 → PHASE 14 COMPLETE**: `docs/runbook-logs.md`
+(log strategy per symptom, rotation, Loki deferred), 4 portfolio screenshots in
+`screenshots/stage-14/session-4/` (Grafana node/containers, status page, Prometheus
+rules), restart-signal panel fixed (stat→timeseries), report + Mentor Questions
+reference answers. Local `develop` only — **never push without explicit request**.
+Next: **Phase 15 — Portfolio & Interview packaging** (ADR-0014).
   Pending: student verification answers (deferred until the project is finished). GitLab
   public/private (ADR-0014), secret scopes/rotation (ADR-0013/0015).
 

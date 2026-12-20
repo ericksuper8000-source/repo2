@@ -1,3 +1,50 @@
-# Repo2 alert rules (Prometheus) — populated in Phase 14 Session 3.
-# Kept as a valid (empty) rule file so prometheus.yml can reference it from Session 2.
-groups: []
+# Repo2 alert rules (Prometheus) — Phase 14 Session 3.
+# Loaded by prometheus.yml (rule_files). Alertmanager routes them to the email receiver.
+groups:
+  - name: repo2-availability
+    rules:
+      - alert: Repo2AppDown
+        expr: probe_success{job="blackbox"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Repo2 app /health probe is failing"
+          description: >-
+            Blackbox HTTP probe of {{ $labels.instance }} has failed for more than
+            1 minute (container down, /health not returning 200, or database error).
+
+  - name: repo2-resources
+    rules:
+      - alert: Repo2DiskHigh
+        expr: >-
+          100 * (1 - node_filesystem_avail_bytes{mountpoint="/"}
+          / node_filesystem_size_bytes{mountpoint="/"}) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Repo2 server root disk usage above 80%"
+          description: 'Root filesystem usage is {{ printf "%.1f" $value }}% (threshold 80%).'
+
+      - alert: Repo2CpuHigh
+        expr: >-
+          100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Repo2 server CPU usage above 90%"
+          description: 'CPU busy is {{ printf "%.1f" $value }}% over 5 minutes (threshold 90%).'
+
+      - alert: Repo2ContainerRestartLoop
+        expr: >-
+          changes(container_start_time_seconds{name=~"repo2-.+"}[15m]) > 1
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Repo2 container {{ $labels.name }} is restarting repeatedly"
+          description: >-
+            {{ $labels.name }} changed start time {{ $value }} times in the last
+            15 minutes (restart loop signal).

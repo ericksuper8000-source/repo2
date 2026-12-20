@@ -138,6 +138,8 @@ services:
       - --cluster.listen-address=
     volumes:
       - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      # Server-only secret (gitignored, mode 600): one line with the Gmail app password.
+      - ./monitoring/alertmanager/smtp_password:/etc/alertmanager/secrets/smtp_password:ro
       - alertmanager_data:/alertmanager
     ports:
       - "127.0.0.1:9093:9093"
@@ -148,6 +150,22 @@ services:
         max-file: "3"
     restart: unless-stopped
     mem_limit: 128m
+
+  # Synthetic HTTP probe for the "app down" alert (Phase 14 Session 3).
+  # Prometheus calls it on /probe?target=http://repo2-app-1:8000/health.
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.30.0
+    command:
+      - --config.file=/etc/blackbox_exporter/config.yml
+    volumes:
+      - ./monitoring/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+    mem_limit: 64m
 
   grafana:
     image: grafana/grafana:13.3.3

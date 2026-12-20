@@ -1,0 +1,80 @@
+===== STAGE 14 SESSION 3 - ALERT DRILL: stop the app -> Repo2AppDown firing -> email -> recover -> resolved email =====
+WSL control start: 2026-12-20T11:28:24-06:00
+--- ALERT DRILL start: 2026-12-20T17:28:30+00:00 ---
+--- pre-state ---
+{"status":"ok","database":"ok"}
+email notifications total before=5 failed=
+prom rule state: inactive | alertmanager alert state: none
+journal total_deployments= 12
+[17:28:31.127] DRILL STEP 1: stopping repo2-app-1 (docker stop as deploy)
+[17:28:31.822] repo2-app-1 stopped (docker stop took 0.7s)
+docker ps says: exited
+--- polling alert lifecycle (every 2s, max ~150s) ---
+[17:28:31.998] +0.9s prom_rule=inactive am_alert=none email_notifications=5
+[17:28:42.637] +11.5s prom_rule=inactive am_alert=none email_notifications=5
+[17:28:53.299] +22.2s prom_rule=inactive am_alert=none email_notifications=5
+[17:29:03.928] +32.8s prom_rule=pending am_alert=none email_notifications=5
+[17:29:14.582] +43.5s prom_rule=pending am_alert=none email_notifications=5
+[17:29:25.327] +54.2s prom_rule=pending am_alert=none email_notifications=5
+[17:29:36.429] +64.9s prom_rule=pending am_alert=none email_notifications=5
+[17:29:46.683] +75.6s prom_rule=pending am_alert=none email_notifications=5
+[17:29:55.209] +84.1s prom_rule=firing am_alert=active email_notifications=5
+[17:29:55.242] RULE FIRING at +84.1s
+[17:29:57.388] +86.3s prom_rule=firing am_alert=active email_notifications=5
+[17:29:59.554] +88.4s prom_rule=firing am_alert=active email_notifications=5
+[17:30:01.776] +90.7s prom_rule=firing am_alert=active email_notifications=5
+[17:30:03.904] +92.8s prom_rule=firing am_alert=active email_notifications=5
+[17:30:06.624] +94.9s prom_rule=firing am_alert=active email_notifications=6
+[17:30:06.899] EMAIL SENT (notifications 5 -> 6) at +95.0s
+[17:30:06.110] DRILL STEP 2: starting repo2-app-1 back (compose up -d app) at +95.0s of outage
+ Container repo2-db-1 Healthy 
+ Container repo2-app-1 Starting 
+ Container repo2-app-1 Started 
+[17:30:11.963] app /health OK at +100.9s
+--- polling resolution + resolved email (every 2s, max ~120s) ---
+[17:30:12.170] +101.1s prom_rule=firing am_alert=active email_notifications=6
+[17:30:22.835] +111.7s prom_rule=firing am_alert=active email_notifications=6
+[17:30:27.107] +116.0s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:27.145] ALERT RESOLVED at +116.0s
+[17:30:29.272] +118.2s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:31.418] +120.3s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:33.581] +122.5s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:35.721] +124.6s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:37.883] +126.8s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:40.558] +128.9s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:42.201] +131.1s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:44.359] +133.2s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:46.504] +135.4s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:48.648] +137.5s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:50.818] +139.7s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:52.976] +141.9s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:55.134] +144.0s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:57.290] +146.2s prom_rule=inactive am_alert=none email_notifications=6
+[17:30:59.447] +148.3s prom_rule=inactive am_alert=none email_notifications=6
+[17:31:01.574] +150.5s prom_rule=inactive am_alert=none email_notifications=6
+[17:31:03.713] +152.6s prom_rule=inactive am_alert=none email_notifications=6
+[17:31:05.852] +154.7s prom_rule=inactive am_alert=none email_notifications=7
+[17:31:05.876] RESOLVED EMAIL SENT (notifications 6 -> 7) at +154.7s
+=== DRILL SUMMARY ===
+t_stop_to_rule_firing_s=84.1
+t_stop_to_firing_email_s=95.0
+t_stop_to_app_healthy_again_s=100.9
+t_stop_to_alert_resolved_s=116.0
+t_stop_to_resolved_email_s=154.7
+email_notifications total: before=5 after_firing=7 final=7 failed=
+--- final verification ---
+{"status":"ok","database":"ok"}
+journal total_deployments= 12
+{"redis":"ok","celery":"ok","status":"healthy"}
+repo2-prometheus-1 | Up 10 minutes
+repo2-alertmanager-1 | Up 11 minutes
+repo2-blackbox-exporter-1 | Up 11 minutes
+repo2-app-1 | Up About a minute (healthy)
+repo2-cadvisor-1 | Up About an hour (healthy)
+repo2-grafana-1 | Up About an hour
+repo2-node-exporter-1 | Up About an hour
+repo2-uptime-kuma-1 | Up 2 hours (healthy)
+repo2-db-1 | Up 2 hours (healthy)
+--- ALERT DRILL end: 2026-12-20T17:31:09+00:00 ---
+DRILL_EXIT=0
+WSL control end: 2026-12-20T11:31:09-06:00

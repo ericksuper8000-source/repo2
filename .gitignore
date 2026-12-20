@@ -36,3 +36,6 @@ backups/
 *.sql.gz
 *.sql.gz.enc
 *.dump
+
+# Alerting secrets (Phase 14: Gmail app password for Alertmanager — server-only)
+monitoring/alertmanager/smtp_password

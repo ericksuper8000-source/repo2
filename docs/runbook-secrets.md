@@ -32,6 +32,8 @@
 | 7 | `GITHUB_TOKEN` (automatic) | Provided by GitHub Actions per run; the `docker` job requests `packages: write` | Push to GHCR for that run only; expires with the run. Nothing to rotate manually. |
 | 8 | Hetzner API token (`TF_VAR_hcloud_token`) | Local workstation `C:\Repo2\.env` (gitignored) only | **Read-only** (verified: reads HTTP 200, writes rejected 403). Terraform in `infra/` can `plan`/`import` but cannot modify or destroy (`prevent_destroy` too). |
 | 9 | GitLab SSH key (`id_ed25519_gitlab`) + GitHub HTTPS credential | Workstation `~/.ssh/` / credential manager | Push code to the `gitlab`/`github` remotes. The HTTPS token for GitHub is managed by the OS credential helper. |
+| 10 | Alert email `SMTP_PASSWORD` (Google **app password**, 16 chars) | Server `/opt/repo2/.env` (600) **and** `/opt/repo2/monitoring/alertmanager/smtp_password` (`deploy:nogroup`, 640, mounted read-only into Alertmanager); workstation gitignored `C:\Repo2\.env`. Gitignored (`monitoring/alertmanager/smtp_password`). | Send email as `ericksuper80@gmail.com` through Gmail SMTP (only the Alertmanager receiver uses it). Cannot read the mailbox or change the Google account; revocable in Google Account → Security → App passwords. |
+| 11 | Grafana admin `GRAFANA_ADMIN_PASSWORD` + Uptime Kuma admin `KUMA_ADMIN_PASSWORD` | Server `/opt/repo2/.env` (600); workstation gitignored `.env` | Local admin logins of Grafana (loopback `3000`) and Uptime Kuma (loopback `8002`; the status page itself is public). |
 
 ## Rotation procedures
 
@@ -87,7 +89,21 @@ are revoked in the GitHub token settings.
    `v*` tag): `docker` job green and the manifest inspectable in all 3 registries.
 4. Revoke the old token at the provider **after** the successful publish.
 
-### 6. Hetzner API token (read-only)
+### 6. Alert email app password (`SMTP_PASSWORD`)
+
+1. Google Account → Security → App passwords: create a new one (name e.g. `Repo2
+   Alertas`), copy the 16 characters (spaces optional).
+2. Put it in the workstation gitignored `.env` as `SMTP_PASSWORD=<16 chars>` and in
+   the server `/opt/repo2/.env` (as `deploy`; never printed). Update the secret file
+   the container reads: `grep '^SMTP_PASSWORD=' /opt/repo2/.env | cut -d= -f2- |
+   tr -d '[:space:]' > /opt/repo2/monitoring/alertmanager/smtp_password`, keep
+   `chown deploy:nogroup` / `chmod 640` (Alertmanager runs as `nobody`).
+3. Verify: `amtool alert add ...` test alert → notification metric
+   `alertmanager_notifications_total{integration="email"}` increments and the mail
+   arrives; or `POST /-/reload` not needed (password is read at send time).
+4. Revoke the old app password in the same Google page.
+
+### 7. Hetzner API token (read-only)
 
 1. In the Hetzner console (project `caja-chica-bot`) create a new **Read-only**
    token; put it in the local workstation `C:\Repo2\.env` as `TF_VAR_hcloud_token`.

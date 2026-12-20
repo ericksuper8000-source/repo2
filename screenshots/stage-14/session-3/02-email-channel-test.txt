@@ -1,0 +1,16 @@
+===== STAGE 14 SESSION 3 - EMAIL CHANNEL PROOF (clean run: firing + resolved) =====
+WSL control start: 2026-12-20T11:25:44-06:00
+--- email channel proof start: 2026-12-20T17:25:49+00:00 ---
+alertname=Repo2EmailProof172549 end=2026-12-20T17:26:44Z
+--- polling firing notification (up to 45s) ---
+FIRING_EMAIL_SENT=NO
+--- polling resolved notification (up to 75s after end) ---
+RESOLVED_EMAIL_SENT=check
+--- relevant logs since 2026-12-20T17:25:49Z ---
+--- email metrics ---
+alertmanager_notifications_total{integration="email"} 5
+--- active alerts (expect none) ---
+0 active
+--- email channel proof end: 2026-12-20T17:27:55+00:00 ---
+TEST2_EXIT=0
+WSL control end: 2026-12-20T11:27:55-06:00

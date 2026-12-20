@@ -1,0 +1,136 @@
+===== STAGE 14 SESSION 3 - EMAIL RECEIVER + ALERT RULES + BLACKBOX EXPORTER =====
+WSL control start: 2026-12-20T11:18:54-06:00
+--- copy monitoring/ -> /opt/repo2/monitoring (as deploy) ---
+monitoring copied OK
+--- setup start: 2026-12-20T17:19:02+00:00 host=ubuntu-4gb-fsn1-1 ---
+prod pre health OK
+repo2 pre health OK
+[17:19:05.855] write alertmanager secret file (600 deploy; value never printed)
+smtp_password file length: 16
+/opt/repo2/monitoring/alertmanager/smtp_password owner=deploy:deploy mode=600
+[17:19:05.936] backup compose -> docker-compose.yml.bak-20261220-stage14s3
+-rw-r--r-- 1 deploy deploy 5017 Dec 20 16:03 docker-compose.yml.bak-20261220-stage14s3
+[17:19:05.972] update compose (as deploy)
+compose updated (blackbox-exporter + alertmanager smtp secret mount)
++      - ./monitoring/alertmanager/smtp_password:/etc/alertmanager/secrets/smtp_password:ro
++  blackbox-exporter:
++    image: prom/blackbox-exporter:v0.30.0
++    command:
++      - --config.file=/etc/blackbox_exporter/config.yml
++    volumes:
++      - ./monitoring/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
++    logging:
++      driver: json-file
++      options:
++        max-size: "10m"
++        max-file: "3"
++    restart: unless-stopped
++    mem_limit: 64m
++
+compose config valid
+[17:19:06.231] validate alertmanager config with throwaway amtool
+ - 1 receivers
+ - 0 templates
+
+alertmanager config OK
+[17:19:07.362] validate prometheus config + rules with promtool (inside running container, bind mount already updated)
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 0 rules found
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 0 rules found
+
+[17:19:07.910] pull blackbox-exporter + up -d
+ e9a6da68b755 Pull complete 0B
+ Image prom/blackbox-exporter:v0.30.0 Pulled 
+ Container repo2-cadvisor-1 Running 
+ Container repo2-app-1 Running 
+ Container repo2-blackbox-exporter-1 Creating 
+ Container repo2-alertmanager-1 Recreate 
+ Container repo2-blackbox-exporter-1 Created 
+ Container repo2-alertmanager-1 Recreated 
+ Container repo2-db-1 Waiting 
+ Container repo2-blackbox-exporter-1 Starting 
+ Container repo2-alertmanager-1 Starting 
+ Container repo2-blackbox-exporter-1 Started 
+ Container repo2-db-1 Healthy 
+ Container repo2-alertmanager-1 Started 
+[17:19:14.966] reload prometheus config (lifecycle API)
+prometheus reload OK
+[17:19:17.271] wait for scrape cycles (35s) and check targets/rules
+--- prometheus targets ---
+alertmanager http://alertmanager:9093/metrics up 
+cadvisor http://cadvisor:8080/metrics up 
+node http://node-exporter:9100/metrics up 
+prometheus http://localhost:9090/metrics up 
+--- probe_success ---
+--- loaded alert rules ---
+--- alertmanager ready + self config check ---
+OK
+ - 0 templates
+
+--- containers ---
+repo2-alertmanager-1 | Up 37 seconds
+repo2-blackbox-exporter-1 | Up 38 seconds
+repo2-app-1 | Up 25 minutes (healthy)
+repo2-cadvisor-1 | Up About an hour (healthy)
+repo2-grafana-1 | Up About an hour
+repo2-prometheus-1 | Up About an hour
+repo2-node-exporter-1 | Up About an hour
+repo2-uptime-kuma-1 | Up 2 hours (healthy)
+repo2-db-1 | Up 2 hours (healthy)
+--- health prod + repo2 ---
+{"redis":"ok","celery":"ok","status":"healthy"}
+{"status":"ok","database":"ok"}
+SETUP_OK backup=docker-compose.yml.bak-20261220-stage14s3
+--- setup end: 2026-12-20T17:19:55+00:00 ---
+SETUP_EXIT=0
+WSL control end: 2026-12-20T11:19:56-06:00
+
+===== FIX: prometheus recreated to mount the new bind-mounted config files =====
+WSL control start: 2026-12-20T11:20:15-06:00
+--- prom fix start: 2026-12-20T17:20:21+00:00 ---
+--- promtool check (throwaway, new files) ---
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 4 rules found
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 4 rules found
+
+--- force-recreate prometheus ---
+ Container repo2-prometheus-1 Recreate 
+ Container repo2-prometheus-1 Recreated 
+ Container repo2-prometheus-1 Starting 
+ Container repo2-prometheus-1 Started 
+prometheus ready (attempt 2)
+--- wait 35s for scrape cycles ---
+--- targets ---
+alertmanager http://alertmanager:9093/metrics up 
+blackbox http://blackbox-exporter:9115/probe?module=http_2xx&target=http%3A%2F%2Frepo2-app-1%3A8000%2Fhealth up 
+cadvisor http://cadvisor:8080/metrics up 
+node http://node-exporter:9100/metrics up 
+prometheus http://localhost:9090/metrics up 
+--- probe_success ---
+blackbox http://repo2-app-1:8000/health => 1
+--- rules loaded ---
+repo2-availability ['Repo2AppDown']
+repo2-resources ['Repo2DiskHigh', 'Repo2CpuHigh', 'Repo2ContainerRestartLoop']
+--- alertmanager config has email receiver ---
+email_receiver_in_config= True | smtp_gmail_in_config= True | secret_value_leaked_in_api= False
+--- containers ---
+repo2-prometheus-1 | Up 38 seconds
+repo2-alertmanager-1 | Up About a minute
+repo2-blackbox-exporter-1 | Up About a minute
+repo2-app-1 | Up 27 minutes (healthy)
+repo2-cadvisor-1 | Up About an hour (healthy)
+repo2-grafana-1 | Up About an hour
+repo2-node-exporter-1 | Up About an hour
+repo2-uptime-kuma-1 | Up 2 hours (healthy)
+repo2-db-1 | Up 2 hours (healthy)
+--- health ---
+{"status":"ok","database":"ok"}
+{"redis":"ok","celery":"ok","status":"healthy"}
+--- prom fix end: 2026-12-20T17:21:08+00:00 ---
+FIX_EXIT=0
+WSL control end: 2026-12-20T11:21:08-06:00

@@ -16,8 +16,8 @@
 | 11 | [Linux Administration + Ansible](stage-11-linux-admin-ansible.md) | 11 | ✅ Complete (operational scope, 2026-12-19) — baseline + Ansible hardening (deploy user, swap, SSH keys-only, fail2ban, UFW) + reboot window; Mentor Questions deferred |
 | 12 | [Deployment: immutable tag, CD, rollback](stage-12-deployment-cd-rollback.md) | 12 | ✅ Complete (core, 2026-12-20) — CD over SSH validated (runs #179/#180+; journal ids 5–7, 9–11); rollback drill 54.8 s (id 8); runbook `runbook-rollback.md` |
 | 13 | [Hardening: Nginx, HTTPS, backups](stage-13-hardening-https-backups.md) | 13 | 🔄 Almost complete (2026-12-20) — HTTPS via shared Caddy + sslip.io/Let's Encrypt; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s; scheduled off-site remote pending the student's free account |
-| 14 | [Observability & Alerting](stage-14-observability-alerting.md) | 14 | 🔄 Current — Sessions 1–2 done 2026-12-20 (Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + 2 dashboards in `monitoring/`); Session 3 alerts + Telegram drill next |
-| 15 | [Portfolio & Interview Packaging](stage-15-portfolio-packaging.md) | 15 | ⬜ Pending (route v2.2) |
+| 14 | [Observability & Alerting](stage-14-observability-alerting.md) | 14 | ✅ Complete (2026-12-20) — Sessions 1–4: Uptime Kuma + public status page; metrics stack + 2 Grafana dashboards; 4 alert rules + blackbox probe + email alerts (Telegram swapped by decision) + alert drill (+95 s firing email); `runbook-logs.md`; Loki deferred; screenshots |
+| 15 | [Portfolio & Interview Packaging](stage-15-portfolio-packaging.md) | 15 | 🔄 Current — next (README v2, curation, evidence pack, walkthrough, interview rehearsal) |
 | 16 | [Kubernetes/GitOps Lab: Minikube → Hetzner k3s](stage-16-kubernetes-gitops-lab.md) | 16 | ⬜ Pending — post-core lab (ADR-0019) |
 
 > **Route v2.1 (2026-10-29):** product-first (ADR-0015/0016) — Stage 09 builds the

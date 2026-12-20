@@ -49,6 +49,18 @@ monitoring (Datadog, New Relic, paid Grafana Cloud).
 - Prometheus scrape config and Grafana dashboards are versioned in the repo
   (`monitoring/`).
 
+## Addendum — alert channel swap: Telegram → email (2026-12-20, student decision)
+
+During Phase 14 Session 3 the student chose **email (Gmail SMTP, free)** instead of a
+Telegram bot: no new account/app, same zero-cost rule (ADR-0005) and the same
+monitoring/routing concept (Prometheus rules → Alertmanager → a channel that reaches
+the phone). Implemented with `smtp.gmail.com:587`, a Google app password stored only
+on the server (`monitoring/alertmanager/smtp_password`, gitignored, mode 640) and
+`send_resolved: true`. Everything else in this ADR stands (Prometheus/Alertmanager/
+cAdvisor/node-exporter/Grafana self-hosted; Loki deferred). The alert drill was
+executed end-to-end on 2026-12-20 (firing email at +95 s from stopping the app,
+resolved email at +154.7 s).
+
 ## If It Disappeared
 
 The deployment would be blind: no proof of availability, no alert when it breaks — the

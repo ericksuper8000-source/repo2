@@ -35,12 +35,44 @@ stages — it tells you exactly where the project is and what to do next.
   are unchanged; the Compose production path stays in charge until Phase 16
   drills earn promotion. HA honesty: ≥2 real nodes required for inter-server
   HA claims; single-node Hetzner = Minikube simulation, labelled as such.
-- **Current phase:** Phase 14 — **Observability & Alerting** (current, in progress).
-  Phases 12 and 13 are complete (Phase 13: one scheduled off-site backup remote pending
-  the student's free account). Stage:
-  `docs/stages/stage-14-observability-alerting.md`.
-- **Current stage / task:** **Stage 14 Session 2 — metrics & dashboards COMPLETE
-  (2026-12-20)**: cAdvisor `v0.55.1`, node-exporter `v1.13.1`, Prometheus `v3.17.0`,
+- **Current phase:** **Phase 15 — Portfolio & Interview packaging** (next; route v2.2).
+  **Phase 14 is COMPLETE (2026-12-20)**; Phases 0–14 done (Phase 13: one scheduled
+  off-site backup remote pending the student's free account). Stage:
+  `docs/stages/stage-15-portfolio-packaging.md`.
+- **Current stage / task:** **Phase 14 CLOSED — Stage 14 Session 4 COMPLETE
+  (2026-12-20):** log strategy documented in `docs/runbook-logs.md` (where to look for
+  what per symptom incl. shared Caddy + backup log; rotation `json-file` 10m×3;
+  retention; etiquette; **Loki consciously deferred** as stretch goal); 4 real
+  portfolio screenshots captured with headless Chrome over an SSH tunnel
+  (`screenshots/stage-14/session-4/01-grafana-node-overview.png`,
+  `02-grafana-containers-overview.png`, `03-status-page.png` — shows the drill dip,
+  `04-prometheus-alert-rules.png`); restart-signal panel fixed (empty `stat` →
+  `timeseries` `changes(container_start_time_seconds[24h])`, dashboard JSON updated
+  in repo + copied to server); stage-14 report + Mentor Questions reference answers
+  recorded; Phase 14 checklist fully ticked.
+  **Next:** Phase 15 — portfolio & interview packaging (Session 1: public README v2
+  with architecture diagram, LICENSE/CHANGELOG/releases, curation per ADR-0014,
+  evidence pack, walkthrough video, interview rehearsal).
+  **Previous records — Stage 14 Session 3 — alerts + drill COMPLETE
+  (2026-12-20, channel adapted from Telegram to email by student decision):**
+  Gmail SMTP receiver in `alertmanager.yml` (`smtp.gmail.com:587`, app password in
+  server-only `monitoring/alertmanager/smtp_password` `deploy:nogroup` 640, read via
+  `smtp_auth_password_file`; `send_resolved`, group_wait 10s); 4 Prometheus rules
+  (`Repo2AppDown`, `Repo2DiskHigh`, `Repo2CpuHigh`, `Repo2ContainerRestartLoop`)
+  + `blackbox-exporter:v0.30.0` probing `http://repo2-app-1:8000/health`
+  (5/5 targets up, probe_success=1, 4 rules loaded); compose backup
+  `docker-compose.yml.bak-20261220-stage14s3`. **Email channel test:** direct SMTP
+  test OK (`235`), amtool alert proof → notifications metric 3→5 (firing + resolved
+  delivered). **Alert drill:** `docker stop repo2-app-1` → firing at **+84.1 s** →
+  firing email at **+95.0 s** → app healthy again at **+100.9 s** → resolved at
+  **+116.0 s** → resolved email at **+154.7 s**; journal intact (12); repo2 +
+  production healthy after. Gotchas fixed: Alertmanager container runs as `nobody`
+  (secret file 640 group 65534), single-file bind mounts need service recreate after
+  file replacement (Prometheus force-recreated; validated with throwaway
+  `promtool`). Evidence `screenshots/stage-14/session-3/01-email-receiver-and-rules.txt`,
+  `02-email-channel-test.txt`, `03-alert-drill.txt`; ADR-0011 addendum.
+  **Previous records — Stage 14 Session 2 — metrics & dashboards COMPLETE
+  (2026-12-20):** cAdvisor `v0.55.1`, node-exporter `v1.13.1`, Prometheus `v3.17.0`,
   Alertmanager `v0.35.1`, Grafana `13.3.3` added to `/opt/repo2` compose (backup
   `docker-compose.yml.bak-20261220-stage14s2`, `config -q` valid; loopback-only host
   ports 9090/9093/3000; named volumes `prometheus_data`, `alertmanager_data`,
@@ -52,8 +84,6 @@ stages — it tells you exactly where the project is and what to do next.
   `monitoring/`. Production healthy throughout. Evidence
   `screenshots/stage-14/session-2/01-metrics-stack.txt`,
   `02-promql-verification.txt`, `03-panels-validation.txt`.
-  **Next:** Phase 14 Session 3 — alert rules (app down, disk > 80 %, CPU > 90 %,
-  restart loop) + Telegram bot + **alert drill**.
   **Previous records — Stage 12 Session 3 — rollback drill + runbook COMPLETE
   (2026-12-20):** deliberately broken local tag `brokendrill1` (never pushed to a
   registry) deployed as `deploy` in `/opt/repo2` → healthcheck failed after
@@ -180,8 +210,22 @@ stages — it tells you exactly where the project is and what to do next.
     `prometheus` + `Repo2 — Node overview` (7 panels) and
     `Repo2 — Containers overview` (5 panels), **15/15** panel queries with data;
     configs in `monitoring/`; memory limits tuned (cadvisor 384m, grafana 768m).
-  - **Next single step:** Phase 14 Session 3 — alert rules (app down, disk > 80 %,
-    CPU > 90 %, container restart loop) + Telegram bot + **alert drill**.
+  - **Phase 14 Session 3 complete (2026-12-20):** email receiver (Gmail SMTP, app
+    password server-only 640 group 65534 via `smtp_auth_password_file`); 4 alert
+    rules + `blackbox-exporter:v0.30.0` probe (5/5 targets up, probe_success=1);
+    email channel test OK (notifications 3→5); **alert drill** stop → firing +84.1 s
+    → firing email +95.0 s → app healthy +100.9 s → resolved +116.0 s → resolved
+    email +154.7 s; evidence `screenshots/stage-14/session-3/`. Telegram swapped for
+    email by student decision (ADR-0011 addendum).
+  - **Phase 14 Session 4 complete — Phase 14 CLOSED (2026-12-20):** `docs/runbook-logs.md`
+    (log strategy: where to look per symptom, rotation 10m×3, Loki deferred as stretch
+    goal); 4 real screenshots `screenshots/stage-14/session-4/` (Grafana node &
+    containers, Uptime Kuma status page, Prometheus alert rules) captured with headless
+    Chrome over an SSH tunnel; restart-signal panel fixed (stat → timeseries);
+    stage-14 report + Mentor Questions reference answers; Phase 14 checklist 100%.
+  - **Next single step:** Phase 15 Session 1 — portfolio & interview packaging
+    (public README v2 + architecture diagram, LICENSE/CHANGELOG/releases, curation
+    per ADR-0014, evidence pack).
   - **Deferred (student decision 2026-12-19):** the six Terraform comprehension answers —
     finish the project first, then review together.
   - **Stage 10 close-out still open:** Mentor Questions/report (comprehension, same
@@ -205,13 +249,30 @@ stages — it tells you exactly where the project is and what to do next.
   locally (`deploy` job in `ci.yml`, `deploy` owns `/opt/repo2`, deploy key + GitHub
   secrets, simulated deploy `0b62cf5b` journal id 4; pending push); pushed 0b62cf5
   (README status, CI run #178 green).
-- **Last completed item:** 2026-12-20 — **Stage 14 Session 2 metrics & dashboards**:
+- **Last completed item:** 2026-12-20 — **Stage 14 Session 4 → Phase 14 COMPLETE**:
+  `docs/runbook-logs.md` (log strategy per symptom, rotation/retention, safe commands,
+  Loki deferred as stretch goal); portfolio screenshots
+  `screenshots/stage-14/session-4/01-grafana-node-overview.png`,
+  `02-grafana-containers-overview.png`, `03-status-page.png` (drill dip visible),
+  `04-prometheus-alert-rules.png` captured with headless Chrome through an SSH tunnel;
+  restart-signal panel fixed (stat→timeseries, repo + server dashboard JSON);
+  stage-14 report + Mentor Questions reference answers; Phase 14 checklist 100%.
+  Previous same day — **Stage 14 Session 3 alerts + drill**
+  (email channel adapted from Telegram): Gmail SMTP receiver in Alertmanager
+  (`smtp.gmail.com:587`, secret file `smtp_password` `deploy:nogroup` 640),
+  4 Prometheus alert rules (`Repo2AppDown`, `Repo2DiskHigh`, `Repo2CpuHigh`,
+  `Repo2ContainerRestartLoop`) + `blackbox-exporter:v0.30.0` probe of
+  `http://repo2-app-1:8000/health` (5/5 targets up, probe_success=1, promtool valid);
+  email test OK; **alert drill**: firing +84.1 s, firing email +95.0 s, app healthy
+  again +100.9 s, resolved +116.0 s, resolved email +154.7 s; evidence
+  `screenshots/stage-14/session-3/01..03`; journal intact (12); production healthy.
+  Earlier same day — **Stage 14 Session 2 metrics & dashboards**:
   cAdvisor v0.55.1 + node-exporter v1.13.1 → Prometheus v3.17.0 (15 s scrape, 7 d
   retention) → Alertmanager v0.35.1 → Grafana 13.3.3 (provisioned datasource +
   `Repo2 — Node overview` 7-panel and `Repo2 — Containers overview` 5-panel
   dashboards; all 4 scrape jobs up; 15/15 panel queries return data); loopback-only
   host ports 9090/9093/3000; configs versioned in `monitoring/`; evidence
-  `screenshots/stage-14/session-2/`; production healthy throughout. Previous same
+  `screenshots/stage-14/session-2/`; production healthy throughout. Earlier same
   day — **Stage 14 Session 1 Uptime Kuma**: container
   `2.5.13` on loopback `8002` with named volume + log limits; headless provisioning
   (SQLite setup, first admin, monitor #1 `/health` every 60 s — first heartbeat UP
@@ -611,6 +672,37 @@ stages — it tells you exactly where the project is and what to do next.
   fast-forwarded `72f0454→61bf503` and pushed to both remotes (`develop:master`);
   all refs verified at `61bf503`, content parity diffs empty. This traceability
   commit is pushed the same way (its tag auto-deploys next).
+- **2026-12-20 — Stage 14 Session 3 (server applied to Repo2 only; docs local on
+  `develop`, NOT pushed — no push was authorized for this step):** email receiver
+  adapted from Telegram by student decision; Gmail app password validated (format
+  16 + SMTP `235`) and stored server `.env` (600) + server-only secret file
+  `monitoring/alertmanager/smtp_password` (`deploy:nogroup` 640, gitignored) read by
+  `smtp_auth_password_file`; `alertmanager.yml` → email receiver
+  (`ericksuper80@gmail.com`, `send_resolved`, group_wait 10s); `alerts.yml` 4 rules;
+  new `blackbox-exporter:v0.30.0` + `monitoring/blackbox/blackbox.yml` + Prometheus
+  job `blackbox`; repo + server compose updated (backup
+  `docker-compose.yml.bak-20261220-stage14s3`, `config -q` valid; blackbox 64m).
+  Gotchas fixed: Alertmanager (user `nobody`) could not read 600 secret →
+  `deploy:nogroup` 640; single-file bind mounts pinned old inode after tar copy →
+  Prometheus force-recreated (promtool validated throwaway, 4 rules found); 5/5
+  targets up, probe_success=1. Email channel test: amtool proof → notifications
+  metric 3→5; first retried notification succeeded after the permission fix.
+  **Alert drill:** stop app → firing +84.1 s → firing email +95.0 s → app healthy
+  again +100.9 s → resolved +116.0 s → resolved email +154.7 s; journal intact 12;
+  production healthy. Evidence `screenshots/stage-14/session-3/01..03`; ADR-0011
+  addendum; `monitoring/README.md`; `runbook-secrets.md` items 10–11.
+- **2026-12-20 — Stage 14 Session 4 → Phase 14 CLOSED (docs + screenshots;
+  local `develop`, NOT pushed):** `docs/runbook-logs.md` created (log strategy,
+  rotation, symptom table, Loki deferred); 4 real screenshots captured with headless
+  Chrome (playwright-core + installed Chrome, over an SSH tunnel from WSL; tunnel
+  closed afterwards) into `screenshots/stage-14/session-4/` — Grafana node overview,
+  Grafana containers overview, Uptime Kuma status page (drill dip visible),
+  Prometheus alert rules; containers dashboard `restart signal` panel fixed (empty
+  stat → timeseries) in repo JSON and copied to `/opt/repo2/monitoring/...` (Grafana
+  provider picked it up); stage-14 report + Mentor Questions reference answers;
+  execution-plan Phase 14 all ticked ✅; README/AGENTS/environment/stages index
+  updated; memory synced. No infrastructure change on the server in this session
+  besides the dashboard JSON copy.
 
 ---
 
@@ -630,7 +722,7 @@ stages — it tells you exactly where the project is and what to do next.
 | CD simulation | ☒ Active (local Compose deploy of published image + journal write-back; Watchtower retired for product stack) |
 | SSH | ✅ Complete (Phase 8) |
 | VPS + IaC | 🔄 In progress (Phase 10 Session 0 closed + Session 1 complete: owned Hetzner adopted in Terraform `infra/`; clean `plan`, read-only token, `prevent_destroy`; repo2 isolated stack healthy in `/opt/repo2` on `127.0.0.1:8001`) |
-| Observability | 🔄 In progress (Phase 14 — ADR-0011; Sessions 1–2 done 2026-12-20: Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana with 2 dashboards; alerts + Telegram drill next) |
+| Observability | ✅ Complete (Phase 14 — ADR-0011; Sessions 1–4 done 2026-12-20): Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + blackbox-exporter with 2 dashboards; 4 alert rules + email receiver (Gmail SMTP, Telegram swapped by decision) + **alert drill** (firing email +95 s, resolved +154.7 s); `docs/runbook-logs.md`; Loki deferred; screenshots in `screenshots/stage-14/session-4/` |
 | Backups | ✅ Complete (Stage 13 S3, 2026-12-20: nightly encrypted `pg_dump`, retention 7, restore drill 3.6 s, manual off-server copy sha-verified; scheduled off-site remote pending the student's free account) |
 | Kubernetes/GitOps lab | ⬜ Planned (Phase 16 post-core stretch — ADR-0019; Minikube → Hetzner k3s) |
 
@@ -1123,16 +1215,29 @@ reaches the student's phone.
 - [x] Grafana dashboards (node + containers) — versioned in `monitoring/` — Grafana
       `13.3.3` provisioned (datasource uid `prometheus` + dashboards `repo2-node`
       7 panels, `repo2-containers` 5 panels; 15/15 panel queries return data)
-- [ ] Alerts → **Telegram bot** (free API): app down, disk > 80 %, CPU > 90 %,
-      container restart loop
-- [ ] **Alert drill:** stop the app → alert arrives on the phone → evidence logged
-- [ ] Log strategy documented (where to look for what); Loki deferred (ADR-0011)
-- [ ] Dashboard + alert screenshots as portfolio evidence
-- [ ] Document + evidence + update state
+- [x] Alerts → **email (Gmail SMTP)** — channel swapped from Telegram by student
+      decision (ADR-0011 addendum, zero cost kept): app down (`Repo2AppDown` via
+      `blackbox-exporter` probe of `/health`), disk > 80 % (`Repo2DiskHigh`),
+      CPU > 90 % (`Repo2CpuHigh`), container restart loop
+      (`Repo2ContainerRestartLoop`) — Session 3, 2026-12-20
+- [x] **Alert drill:** stop the app → alert email delivered → evidence logged —
+      Session 3, 2026-12-20: `docker stop repo2-app-1` → firing +84.1 s → email
+      +95.0 s → healthy again +100.9 s → resolved +116.0 s → resolved email
+      +154.7 s (`screenshots/stage-14/session-3/03-alert-drill.txt`)
+- [x] Log strategy documented (where to look for what); Loki deferred (ADR-0011) —
+      Session 4, 2026-12-20: `docs/runbook-logs.md` (symptom → first place → next,
+      safe read-only commands, rotation/retention, Loki stretch goal)
+- [x] Dashboard + alert screenshots as portfolio evidence — Session 4, 2026-12-20:
+      `screenshots/stage-14/session-4/01-grafana-node-overview.png`,
+      `02-grafana-containers-overview.png`, `03-status-page.png`,
+      `04-prometheus-alert-rules.png` (+ alert drill timeline in `session-3/03`)
+- [x] Document + evidence + update state
 
-**Status:** 🔄 In progress — Sessions 1–2 complete 2026-12-20 (Uptime Kuma + public
-status page; metrics stack + Grafana dashboards versioned in `monitoring/`).
-Next: Session 3 — alert rules + Telegram bot + alert drill.
+**Status:** ✅ **COMPLETE (2026-12-20)** — Sessions 1–4 done: Uptime Kuma + public
+status page; metrics stack + Grafana dashboards versioned in `monitoring/`; 4 alert
+rules + blackbox probe + email receiver + alert drill (firing email +95 s, resolved
++154.7 s); logs runbook + Loki deferred; dashboard/status/rules screenshots; report +
+Mentor Questions reference answers. Next: Phase 15 — portfolio & interview packaging.
 
 ---
 

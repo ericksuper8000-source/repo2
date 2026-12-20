@@ -3,15 +3,15 @@
 > Turning a small Python application into a fully automated, containerized, multi-registry, production-deployed software delivery pipeline — stage by stage, publicly documented from day one.
 
 **Type:** Practical learning project + professional portfolio
-**Route:** v2.2 — Phases 0–13 complete (operational scope; one pending sub-item),
-Phase 14 Observability in progress, Phases 15–16 pending
+**Route:** v2.2 — Phases 0–14 complete (operational scope; one pending sub-item),
+Phase 15 Portfolio next, Phase 16 pending
 **Language:** English (public documentation)
 
 ---
 
 ## Current Status — 2026-12-20
 
-- **Completed:** Phases 0–13 (operational scope; one pending sub-item noted below).
+- **Completed:** Phases 0–14 (operational scope; one pending sub-item noted below).
   Deploy Journal product (FastAPI + PostgreSQL + timeline)
   + CI/CD v2 (lint/test/security/docker, Trivy, gitleaks, Dependabot, pre-commit, smoke
   test) publishing multi-arch images (`amd64` + `arm64`) to 3 registries; owned Hetzner
@@ -33,16 +33,24 @@ Phase 14 Observability in progress, Phases 15–16 pending
     `status.repo2.<server-ip>.sslip.io/status/repo2`; metrics stack
     `cadvisor` + `node-exporter` → `prometheus` (15 s scrape, 7 d retention) →
     `alertmanager` → `grafana` (provisioned datasource + 2 dashboards), host ports
-    loopback-only (`9090`, `9093`, `3000`).
-- **Current — Phase 14: Observability & Alerting** (Sessions 1–2 done 2026-12-20;
-  **next: Session 3 — alert rules + Telegram alert drill**, then Session 4 logs & close).
-- **Then:** Phase 15 portfolio & interview packaging, Phase 16 Kubernetes/GitOps lab
+    loopback-only (`9090`, `9093`, `3000`); `blackbox-exporter` probe of the app
+    `/health`, **4 alert rules** (`Repo2AppDown`, `Repo2DiskHigh`, `Repo2CpuHigh`,
+    `Repo2ContainerRestartLoop`) → **email alerts** (Gmail SMTP; channel swapped
+    from Telegram by student decision) — **alert drill done**: firing email at
+    +95 s, resolved email at +154.7 s; logs runbook `docs/runbook-logs.md` (Loki
+    consciously deferred); dashboard/status/alert-rule screenshots in
+    `screenshots/stage-14/session-4/`.
+- **Phase 14: Observability & Alerting** — ✅ **COMPLETE (2026-12-20)**.
+- **Next — Phase 15: Portfolio & Interview packaging** (ADR-0014): public README v2
+  + architecture diagram, LICENSE/CHANGELOG/releases, curation, evidence pack,
+  walkthrough video, interview rehearsal. Then Phase 16 Kubernetes/GitOps lab
   (post-core lab, ADR-0019).
 - **Deferred / pending decisions:** scheduled off-site backup remote (free account);
   concept comprehension review (student decision: finish the project first).
 - **Runbooks:** [`docs/runbook-rollback.md`](docs/runbook-rollback.md) ·
   [`docs/runbook-secrets.md`](docs/runbook-secrets.md) ·
   [`docs/runbook-backups.md`](docs/runbook-backups.md) ·
+  [`docs/runbook-logs.md`](docs/runbook-logs.md) ·
   [`monitoring/README.md`](monitoring/README.md).
 - **Live detail / evidence:** [`docs/execution-plan.md`](docs/execution-plan.md) and
   `screenshots/`.
@@ -87,8 +95,9 @@ Then, stage by stage, the story unfolds:
     limits, secrets scopes/rotation runbook, and encrypted backups with a tested
     restore (Phase 13).
 12. The system is **observed**: Uptime Kuma with a public status page, cAdvisor +
-    node-exporter → Prometheus → Alertmanager → Grafana dashboards, and a real
-    Telegram alert that reaches the phone (Phase 14, ADR-0011).
+    node-exporter → Prometheus → Alertmanager → Grafana dashboards, blackbox probe +
+    alert rules, and a real alert email that reaches the phone (Phase 14, ADR-0011;
+    channel swapped from Telegram to Gmail SMTP by student decision).
 13. The repository ends as a curated, demo-able, interview-ready portfolio
     (Phase 15, ADR-0014).
 14. **After the portfolio**, a segregated Kubernetes/GitOps lab (Phase 16,
@@ -154,6 +163,7 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 │   ├── runbook-rollback.md       # Stage 12: rollback runbook (3 steps, practiced drill)
 │   ├── runbook-secrets.md        # Stage 13: secrets inventory, scopes, rotation steps
 │   ├── runbook-backups.md        # Stage 13: backup job + restore drill procedure
+│   ├── runbook-logs.md           # Phase 14: where-to-look log strategy (Loki deferred)
 │   ├── adr/                      # Architecture Decision Records (0001–0019)
 │   └── stages/                   # One document per stage
 ├── monitoring/                   # Phase 14: Prometheus + Alertmanager + Grafana configs,
@@ -202,8 +212,8 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 | 11 | Linux Administration + Ansible | ✅ Complete (operational, 2026-12-19) |
 | 12 | Deployment: immutable tag, CD, rollback | ✅ Complete (core) — CD over SSH validated (runs #179/#180 + `b5feecd5`, journal ids 5–7); rollback drill 2026-12-20 (recovery 54.8 s, id 8); public-IP `/health` arrives with Phase 13 HTTPS |
 | 13 | Hardening: Nginx, HTTPS, backups | 🔄 Almost complete — Sessions 1–3 done 2026-12-20 (HTTPS via shared Caddy; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s + manual off-server copy); only the *scheduled* off-site remote is pending the student's free account |
-| 14 | Observability & Alerting | 🔄 Current — Sessions 1–2 done 2026-12-20 (Uptime Kuma 60 s checks + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + 2 dashboards in `monitoring/`); next: Session 3 alerts + Telegram drill |
-| 15 | Portfolio & Interview Packaging | ⬜ Pending |
+| 14 | Observability & Alerting | ✅ Complete (2026-12-20) — Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + blackbox probe + 2 dashboards; 4 alert rules + email alerts + alert drill; logs runbook; screenshots |
+| 15 | Portfolio & Interview Packaging | 🔄 Current — next (README v2, curation, evidence pack, walkthrough, interview rehearsal) |
 | 16 | Kubernetes/GitOps Lab (Minikube → Hetzner k3s) | ⬜ Pending (post-core) |
 
 > **Live status:** see [`docs/execution-plan.md`](docs/execution-plan.md) — the single
@@ -235,10 +245,10 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 ## First Steps
 
 1. Read [`docs/execution-plan.md`](docs/execution-plan.md) → **Current Status**
-   (**Phase 14 — Observability & Alerting**, route v2.2; Sessions 1–2 done, Session 3 next).
-2. Read [`docs/stages/stage-14-observability-alerting.md`](docs/stages/stage-14-observability-alerting.md),
-   [`docs/adr/0011-observability-alerting.md`](docs/adr/0011-observability-alerting.md) and
-   [`monitoring/README.md`](monitoring/README.md).
+   (**Phase 15 — Portfolio & Interview packaging**, route v2.2; Phase 14 complete).
+2. Read [`docs/stages/stage-15-portfolio-packaging.md`](docs/stages/stage-15-portfolio-packaging.md),
+   [`docs/adr/0014-public-repo-curation.md`](docs/adr/0014-public-repo-curation.md) and
+   [`docs/adr/0006-english-documentation.md`](docs/adr/0006-english-documentation.md).
 3. **Current state (2026-12-20):** Phases 0–11 complete (operational) — Deploy Journal
    (FastAPI + PostgreSQL + timeline, 93,75 % coverage), CI/CD v2 (lint/test/security/
    docker, Trivy, gitleaks, Dependabot, pre-commit, smoke test), multi-arch images
@@ -258,13 +268,18 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
    `10m`×`3`, secrets scopes/rotation (`docs/runbook-secrets.md`); nightly encrypted
    `pg_dump` (cron retention 7), restore drill 3.6 s, manual off-server copy
    sha-verified (`docs/runbook-backups.md`) — *scheduled* R2/Drive remote pending the
-   student's free account. **Phase 14 Sessions 1–2 done 2026-12-20** — Uptime Kuma
+   student's free account. **Phase 14 Sessions 1–4 done 2026-12-20** — Uptime Kuma
    `2.5.13` (loopback `8002`, monitor `/health` every 60 s UP, public status page
    `status.repo2.<server-ip>.sslip.io/status/repo2`); metrics stack `cadvisor` +
    `node-exporter` → `prometheus` (15 s scrape, 7 d retention) → `alertmanager` →
    `grafana` (provisioned datasource + `Repo2 — Node overview` and
-   `Repo2 — Containers overview` dashboards), all configs versioned in `monitoring/`.
-   **Next:** Phase 14 Session 3 — Telegram alert rules + alert drill.
+   `Repo2 — Containers overview` dashboards); 4 alert rules + `blackbox-exporter`
+   probe → **email alerts** (Gmail SMTP; swapped from Telegram by student decision)
+   with the **alert drill** done (firing email +95 s, resolved email +154.7 s);
+   all configs versioned in `monitoring/`; `docs/runbook-logs.md` (log strategy,
+   Loki deferred) and portfolio screenshots in `screenshots/stage-14/session-4/`.
+   **Phase 14 complete. Next:** Phase 15 Session 1 — portfolio & interview packaging
+   (README v2, curation, evidence pack).
 
 ---
 

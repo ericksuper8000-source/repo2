@@ -31,3 +31,20 @@ scrape_configs:
   - job_name: alertmanager
     static_configs:
       - targets: ["alertmanager:9093"]
+
+  # Synthetic HTTP probe of the app /health (Phase 14 Session 3, "app down" alert).
+  # Probes the internal service name (no server IP in versioned config); the
+  # public HTTPS path stays covered by Uptime Kuma.
+  - job_name: blackbox
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://repo2-app-1:8000/health"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
