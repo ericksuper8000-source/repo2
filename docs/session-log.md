@@ -79,6 +79,33 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Pushed: develop `1de8efc` to both remotes, CI/CD run 50643945824 green (deploy journal id 9), promoted to `master`
+
+**Phase / Stage:** publication of today's work (Stage 12 Session 3 + Stage 13
+Sessions 1–3), at the student's explicit request ("guarda los cambios de develop,
+sube a los repos, corre las pruebas y pasa a master"). Branch discipline kept:
+all work was committed on `develop` first; `master` advanced by fast-forward only.
+
+- **Local tests/gates before commit:** `pytest -q` → **45 passed, 5 skipped**
+  (DB tests skip locally, run in CI); `flake8`, `black --check`, `ruff check`,
+  `mypy` → all clean. Remote freshness verified first (`git fetch` ×2, all refs at
+  `b5feecd5`, ancestor checks true — per AGENTS hygiene rules).
+- **Commit `1de8efc`** ("docs(stage-13): complete sessions 1-3 …", 19 files, staged
+  list checked: no `.env`/keys/dumps) pushed to **`github` and `gitlab`** (`develop`).
+- **GitHub Actions run 50643945824 = success**: `lint`, `test`, `security`, `docker`,
+  **`deploy`** green (`smoke-test` skipped by design on non-tag pushes). The CD job
+  auto-deployed image `1de8efc4` to `/opt/repo2` → journal **id 9** (`success`,
+  `github-actions`); server verified healthy locally and over public HTTPS,
+  production `caja-chica-bot` untouched.
+- **`master` promotion:** `git push <remote> develop:master` fast-forward
+  (`b5feecd→1de8efc`) on **both** remotes; local `master` updated to match.
+  Post-push verification: all six refs (local + remote × develop/master) at
+  `1de8efc`; content diffs `github/master..gitlab/master` and `develop..master` empty.
+- This traceability commit is pushed the same way (`develop` + `master`, both
+  remotes); its own push auto-deploys its tag next (expected journal id 10).
+
+---
+
 ## 2026-12-20 — Stage 13 Session 3 COMPLETE (scheduled off-site pending): nightly encrypted pg_dump cron + retention, restore drill 3.6 s, off-server copy sha-verified
 
 **Phase / Stage:** Phase 13 — Production Hardening · Stage 13 Session 3 — **backups

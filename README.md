@@ -15,10 +15,11 @@
   (`infra/`, zero incremental cost) and hardened with Ansible (`ansible/`: `deploy` user,
   2 GB swap, SSH keys-only, fail2ban, UFW, reboot window done).
 - **Running now:** Repo2 (Deploy Journal) isolated in `/opt/repo2` on the owned Hetzner
-  server — Compose project `repo2`, image `b5feecd5` (latest automatic CD deploy,
-  journal id 7), bound to `127.0.0.1:8001` on the host (SSH tunnel) and public over
+  server — Compose project `repo2`, image `1de8efc4` (latest automatic CD deploy,
+  journal id 9; this traceability push deploys its own commit next), bound to
+  `127.0.0.1:8001` on the host (SSH tunnel) and public over
   HTTPS at `repo2.<server-ip>.sslip.io` via the shared Caddy (Phase 13 Session 1),
-  journal entries id 1–8 (id 8 = 2026-12-20 rollback drill); production `caja-chica-bot` untouched.
+  journal entries id 1–9 (id 8 = 2026-12-20 rollback drill); production `caja-chica-bot` untouched.
 - **Phase 12: Deployment: immutable tag, CD over SSH, rollback** (core complete):
   **CD over SSH validated end-to-end** (2026-12-19) — every push to `develop` runs the
   `deploy` job: run **#179** (`e50f0e8d`, journal id 5) and run **#180** (`ad354e14`,

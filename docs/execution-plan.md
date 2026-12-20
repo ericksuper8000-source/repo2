@@ -508,6 +508,15 @@ stages — it tells you exactly where the project is and what to do next.
   **pending student account** (no rclone/accounts existed; hook ready). Production
   healthy before/after. Procedure: `docs/runbook-backups.md`; `.gitignore` now also
   excludes `backups/`, `*.sql.gz*`, `*.dump`. Evidence `screenshots/stage-13/session-3/`.
+- **2026-12-20 — pushed + promoted (student-authorized):** commit `1de8efc` (today's
+  Stage 12 S3 + Stage 13 S1–S3 work, 19 files) pushed to `github` + `gitlab`
+  (`develop`); local gates first (pytest 45 passed/5 skipped, flake8/black/ruff/mypy
+  clean). GitHub Actions run **50643945824 success** (lint/test/security/docker/
+  **deploy**; smoke-test skipped by design) → CD auto-deploy `/opt/repo2`
+  `IMAGE_TAG=1de8efc4`, journal **id 9** (`github-actions`), production healthy.
+  `master` fast-forwarded `b5feecd→1de8efc` and pushed to both remotes
+  (`develop:master`); all refs verified at `1de8efc`, content parity diffs empty.
+  This traceability commit is pushed the same way (its tag auto-deploys next).
 
 ---
 
