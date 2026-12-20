@@ -601,6 +601,16 @@ stages — it tells you exactly where the project is and what to do next.
   `03-panels-validation.txt`. Repo compose (same 5 services + 3 volumes) and
   `monitoring/` added to the repo tree (local `develop`, uncommitted like the rest
   of the docs — nothing pushed).
+- **2026-12-20 — pushed + promoted (student-authorized):** commit `61bf503` (Phase 14
+  Sessions 1–2: monitoring configs + dashboards, repo compose, README refresh, docs,
+  evidence; 25 files) pushed to `github` + `gitlab` (`develop`); local gates first
+  (pytest 45 passed/5 skipped, flake8/black/ruff/mypy clean). GitHub Actions run
+  **50651851527 success** (lint/test/security/docker/**deploy**; smoke-test skipped by
+  design) → CD auto-deploy `/opt/repo2` `IMAGE_TAG=61bf5039`, journal **id 11**
+  (`github-actions`), 8 repo2 containers healthy, production healthy. `master`
+  fast-forwarded `72f0454→61bf503` and pushed to both remotes (`develop:master`);
+  all refs verified at `61bf503`, content parity diffs empty. This traceability
+  commit is pushed the same way (its tag auto-deploys next).
 
 ---
 

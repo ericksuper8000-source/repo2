@@ -14,9 +14,9 @@
 | 09 | [Deploy Journal: product, FastAPI, PostgreSQL & CI/CD v2](stage-09-deploy-journal.md) | 9 | ✅ Complete (2026-12-18 — Sessions 1–8; demo loop recorded as deployment id 2) |
 | 10 | [VPS Provisioning with Terraform + cloud-init](stage-10-vps-provisioning.md) | 10 | ✅ Complete (operational, 2026-12-19) — owned Hetzner adopted in Terraform; Repo2 isolated stack deployed/redeployed in `/opt/repo2` (`1a1f0c55`, `127.0.0.1:8001`) |
 | 11 | [Linux Administration + Ansible](stage-11-linux-admin-ansible.md) | 11 | ✅ Complete (operational scope, 2026-12-19) — baseline + Ansible hardening (deploy user, swap, SSH keys-only, fail2ban, UFW) + reboot window; Mentor Questions deferred |
-| 12 | [Deployment: immutable tag, CD, rollback](stage-12-deployment-cd-rollback.md) | 12 | 🔄 Current — Session 1 complete (automatic CD deploy via push works: runs #179 + #180 → `e50f0e8d`/`ad354e14`, journal ids 5–6); rollback drill next |
-| 13 | [Hardening: Nginx, HTTPS, backups](stage-13-hardening-https-backups.md) | 13 | ⬜ Pending (route v2.1) |
-| 14 | [Observability & Alerting](stage-14-observability-alerting.md) | 14 | ⬜ Pending (route v2.1) |
+| 12 | [Deployment: immutable tag, CD, rollback](stage-12-deployment-cd-rollback.md) | 12 | ✅ Complete (core, 2026-12-20) — CD over SSH validated (runs #179/#180+; journal ids 5–7, 9–11); rollback drill 54.8 s (id 8); runbook `runbook-rollback.md` |
+| 13 | [Hardening: Nginx, HTTPS, backups](stage-13-hardening-https-backups.md) | 13 | 🔄 Almost complete (2026-12-20) — HTTPS via shared Caddy + sslip.io/Let's Encrypt; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s; scheduled off-site remote pending the student's free account |
+| 14 | [Observability & Alerting](stage-14-observability-alerting.md) | 14 | 🔄 Current — Sessions 1–2 done 2026-12-20 (Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana + 2 dashboards in `monitoring/`); Session 3 alerts + Telegram drill next |
 | 15 | [Portfolio & Interview Packaging](stage-15-portfolio-packaging.md) | 15 | ⬜ Pending (route v2.2) |
 | 16 | [Kubernetes/GitOps Lab: Minikube → Hetzner k3s](stage-16-kubernetes-gitops-lab.md) | 16 | ⬜ Pending — post-core lab (ADR-0019) |
 

@@ -79,6 +79,34 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Pushed: develop `61bf503` to both remotes, CI/CD run 50651851527 green (deploy journal id 11), promoted to `master`
+
+**Phase / Stage:** publication of Phase 14 Sessions 1–2 work (Uptime Kuma + metrics
+stack + dashboards + README refresh), at the student's explicit request ("sube esto
+a los repos, corre las pruebas y pasa todo a master"). Branch discipline kept:
+committed on `develop` first; `master` advanced by fast-forward only.
+
+- **Local gates before commit:** `pytest -q` → **45 passed, 5 skipped**; `flake8`,
+  `black --check`, `ruff check`, `mypy` → all clean. Remote freshness verified first
+  (`git fetch` ×2: all refs at `72f04545`, ancestor checks true). No secrets or
+  server IP in staged files (`git diff --cached` checks clean).
+- **Commit `61bf503`** ("docs(stage-14): complete sessions 1-2 …", 25 files: monitoring/
+  configs + dashboards, repo compose, README, docs, evidence) pushed to **`github`
+  and `gitlab`** (`develop`).
+- **GitHub Actions run 50651851527 = success**: `lint`, `test`, `security`, `docker`,
+  **`deploy`** green (`smoke-test` skipped by design on non-tag pushes). CD
+  auto-deployed image `61bf5039` to `/opt/repo2` → journal **id 11** (`success`,
+  `github-actions`); server verified healthy locally and over public HTTPS; all 8
+  repo2 containers healthy (monitoring stack untouched); production `caja-chica-bot`
+  healthy.
+- **`master` promotion:** `git push <remote> develop:master` fast-forward
+  (`72f0454→61bf503`) on **both** remotes; local `master` updated. All six refs
+  (local + remote × develop/master) at `61bf503`; content parity diffs empty.
+- This traceability commit is pushed the same way (`develop` + `master`, both
+  remotes); its own push auto-deploys its tag next (expected journal id 12).
+
+---
+
 ## 2026-12-20 — Stage 14 Session 2 COMPLETE: metrics stack (cAdvisor + node-exporter + Prometheus + Alertmanager + Grafana) + 2 provisioned dashboards; README & docs refreshed
 
 **Phase / Stage:** Phase 14 — Observability & Alerting · Stage 14 Session 2 —
