@@ -1,0 +1,160 @@
+===== STAGE 14 SESSION 2 - METRICS STACK (cadvisor + node-exporter + prometheus + alertmanager + grafana) =====
+WSL control start: 2026-12-20T10:00:59-06:00
+--- copy monitoring/ -> /opt/repo2/monitoring (as deploy) ---
+monitoring copied OK
+--- apply start: 2026-12-20T16:01:07+00:00 host=ubuntu-4gb-fsn1-1 ---
+prod pre health OK
+repo2 pre health OK
+monitoring files on server:
+monitoring/alertmanager/alertmanager.yml
+monitoring/grafana/dashboards/containers-overview.json
+monitoring/grafana/dashboards/node-overview.json
+monitoring/grafana/provisioning/dashboards/dashboards.yml
+monitoring/grafana/provisioning/datasources/prometheus.yml
+monitoring/prometheus/alerts.yml
+monitoring/prometheus/prometheus.yml
+monitoring/README.md
+[16:01:10.678] memory before:
+               total        used        free      shared  buff/cache   available
+Mem:            3814        1233         190          22        2705        2580
+[16:01:10.697] backup compose -> docker-compose.yml.bak-20261220-stage14s2
+-rw-r--r-- 1 deploy deploy 2092 Dec 20 15:46 docker-compose.yml.bak-20261220-stage14s2
+[16:01:10.743] insert metrics services (as deploy)
+metrics services + volumes inserted
+--- diff backup -> new compose (stats only) ---
+diff: unrecognized option '--stat'
++  cadvisor:
++  node-exporter:
++  prometheus:
++  alertmanager:
++  grafana:
++  prometheus_data:
++  alertmanager_data:
++  grafana_data:
+[16:01:10.827] validate compose (config -q)
+diff: Try 'diff --help' for more information.
+config valid
+[16:01:10.985] pull images (pinned tags)
+ 1af5edfc63ab Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 9eca71c0f77f Pulling fs layer 0B
+ bd967acb2cc4 Pulling fs layer 0B
+ 6bbab6c6ff5b Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 097a6d6d0bd6 Pulling fs layer 0B
+ 1028157fe146 Pulling fs layer 0B
+ 896b1fe3f740 Pulling fs layer 0B
+ 60d829f8f106 Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 19f59918b95b Pulling fs layer 0B
+ 55a9a53bcfe3 Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 097a6d6d0bd6 Pulling fs layer 0B
+ Image gcr.io/cadvisor/cadvisor:v0.55.1 Pulled 
+ Image prom/node-exporter:v1.13.1 Pulled 
+ Image prom/alertmanager:v0.35.1 Pulled 
+ Image prom/prometheus:v3.17.0 Pulled 
+ Image grafana/grafana:13.3.3 Pulled 
+[16:02:00.436] up -d (reconcile all repo2 services; prod untouched)
+ Container repo2-uptime-kuma-1 Running 
+ Container repo2-app-1 Running 
+ Container repo2-db-1 Running 
+ Volume repo2_prometheus_data Creating 
+ Volume repo2_prometheus_data Creating 
+ Volume repo2_alertmanager_data Creating 
+ Volume repo2_alertmanager_data Creating 
+ Container repo2-cadvisor-1 Creating 
+ Container repo2-node-exporter-1 Creating 
+ Volume repo2_grafana_data Creating 
+ Volume repo2_grafana_data Creating 
+ Volume repo2_prometheus_data Created 
+ Volume repo2_prometheus_data Created 
+ Container repo2-prometheus-1 Creating 
+ Volume repo2_alertmanager_data Created 
+ Volume repo2_alertmanager_data Created 
+ Container repo2-alertmanager-1 Creating 
+ Volume repo2_grafana_data Created 
+ Volume repo2_grafana_data Created 
+ Container repo2-grafana-1 Creating 
+ Container repo2-alertmanager-1 Created 
+ Container repo2-prometheus-1 Created 
+ Container repo2-cadvisor-1 Created 
+ Container repo2-node-exporter-1 Created 
+ Container repo2-grafana-1 Created 
+ Container repo2-db-1 Waiting 
+ Container repo2-grafana-1 Starting 
+ Container repo2-cadvisor-1 Starting 
+ Container repo2-prometheus-1 Starting 
+ Container repo2-node-exporter-1 Starting 
+ Container repo2-alertmanager-1 Starting 
+ Container repo2-grafana-1 Started 
+ Container repo2-db-1 Healthy 
+ Container repo2-cadvisor-1 Started 
+ Container repo2-prometheus-1 Started 
+ Container repo2-node-exporter-1 Started 
+ Container repo2-alertmanager-1 Started 
+[16:02:03.721] wait for services to settle (15s)
+NAME                    IMAGE                              COMMAND                  SERVICE         CREATED          STATUS                             PORTS
+repo2-alertmanager-1    prom/alertmanager:v0.35.1          "/bin/alertmanager -…"   alertmanager    18 seconds ago   Up 15 seconds                      127.0.0.1:9093->9093/tcp
+repo2-app-1             erickdev8/mi-app:72f04545          "uvicorn app.main:ap…"   app             21 minutes ago   Up 21 minutes (healthy)            127.0.0.1:8001->8000/tcp
+repo2-cadvisor-1        gcr.io/cadvisor/cadvisor:v0.55.1   "/usr/bin/cadvisor -…"   cadvisor        18 seconds ago   Up 17 seconds (health: starting)   8080/tcp
+repo2-db-1              postgres:16                        "docker-entrypoint.s…"   db              40 minutes ago   Up 40 minutes (healthy)            5432/tcp
+repo2-grafana-1         grafana/grafana:13.3.3             "/run.sh"                grafana         18 seconds ago   Up 17 seconds                      127.0.0.1:3000->3000/tcp
+repo2-node-exporter-1   prom/node-exporter:v1.13.1         "/bin/node_exporter …"   node-exporter   18 seconds ago   Up 16 seconds                      9100/tcp
+repo2-prometheus-1      prom/prometheus:v3.17.0            "/bin/prometheus --c…"   prometheus      18 seconds ago   Up 16 seconds                      127.0.0.1:9090->9090/tcp
+repo2-uptime-kuma-1     louislam/uptime-kuma:2.5.13        "/usr/bin/dumb-init …"   uptime-kuma     14 minutes ago   Up 14 minutes (healthy)            127.0.0.1:8002->3001/tcp
+[16:02:19.670] wait Prometheus /-/ready (up to ~60s)
+[16:02:19.116] prometheus attempt 1 http=200
+[16:02:19.125] wait for 2 scrape cycles (35s) then inspect targets
+--- prometheus targets ---
+alertmanager http://alertmanager:9093/metrics up 
+cadvisor http://cadvisor:8080/metrics up 
+node http://node-exporter:9100/metrics up 
+prometheus http://localhost:9090/metrics up 
+--- prometheus up query ---
+node => 1
+prometheus => 1
+alertmanager => 1
+cadvisor => 1
+--- sample metrics (existence only) ---
+query node_memory_MemAvailable_bytes -> 1 series 
+query node_filesystem_avail_bytes%7Bmountpoint%3D%22%2F%22%7D -> 1 series 
+query count(container_cpu_usage_seconds_total%7Bname!%3D%22%22%7D) -> 1 series 
+query container_memory_working_set_bytes%7Bname!%3D%22%22%7D -> 13 series repo2-grafana-1
+--- cadvisor container names seen by Prometheus (first 15) ---
+27 names: 0, 1, 10, 2, 3, 4, 5, 6, 7, 8, 9, Ubuntu, caja-chica-bot-app-1, caja-chica-bot-beat-1, caja-chica-bot-caddy-1
+--- alertmanager ready ---
+OK
+[16:02:54.551] grafana health + provisioning check (admin credential read server-side, never printed)
+[16:02:54.577] grafana attempt 1 http=200 {
+  "database": "ok",
+  "version": "13.3.3",
+  "commit": "7d4519f76bb81ccccbce79f9743bb2e2adf6a814"
+}
+datasources: [('Prometheus', 'prometheus', 'prometheus', True)]
+dashboards: [('repo2-containers', 'Repo2 — Containers overview', 'Repo2'), ('repo2-node', 'Repo2 — Node overview', 'Repo2')]
+  repo2-containers: title='Repo2 — Containers overview' panels=5 schemaVersion=39
+  repo2-node: title='Repo2 — Node overview' panels=7 schemaVersion=39
+datasource health: {"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}
+--- prometheus query through Grafana proxy (proves datasource wiring) ---
+grafana->prometheus count(up): 4
+--- final hygiene / health ---
+{"status":"ok","database":"ok"}
+{"redis":"ok","celery":"ok","status":"healthy"}
+repo2-prometheus-1 | Up 56 seconds | 127.0.0.1:9090->9090/tcp
+repo2-alertmanager-1 | Up 55 seconds | 127.0.0.1:9093->9093/tcp
+repo2-node-exporter-1 | Up 56 seconds | 9100/tcp
+repo2-grafana-1 | Up 57 seconds | 127.0.0.1:3000->3000/tcp
+repo2-cadvisor-1 | Up 56 seconds (healthy) | 8080/tcp
+repo2-uptime-kuma-1 | Up 15 minutes (healthy) | 127.0.0.1:8002->3001/tcp
+repo2-app-1 | Up 21 minutes (healthy) | 127.0.0.1:8001->8000/tcp
+repo2-db-1 | Up 40 minutes (healthy) | 5432/tcp
+--- memory after:
+               total        used        free      shared  buff/cache   available
+Mem:            3814        1646         184          23        2299        2167
+--- disk:
+/dev/sda1        38G   19G   18G  53% /
+APPLY_OK backup=docker-compose.yml.bak-20261220-stage14s2
+--- apply end: 2026-12-20T16:02:58+00:00 ---
+APPLY_EXIT=0
+WSL control end: 2026-12-20T10:02:59-06:00

@@ -4,11 +4,17 @@
 **Objective:** Document the local environment where the project lives, so every stage can
 assume a verified baseline instead of unknown state.
 
-**Last verified:** 2026-12-19 (latest, after Stage 11 close-out): owned Hetzner server
-hardened via Ansible (`deploy` user, 2 GB swap, SSH keys-only, fail2ban, UFW active) and
-reboot window done (all 7 containers back/healthy, `reboot-required` cleared); Repo2 runs
-`erickdev8/mi-app:1a1f0c55` in `/opt/repo2` on `127.0.0.1:8001`; production healthy.
-Earlier same day (Phase 10 Session 0): server inventoried live by SSH —
+**Last verified:** 2026-12-20 (latest, after Phase 14 Sessions 1–2): owned Hetzner
+server (3.7 GiB RAM, 38 GB disk ~53% used) runs the `repo2` Compose stack in
+`/opt/repo2` — app `erickdev8/mi-app:72f04545` (journal ids 1–10) + `postgres:16`,
+Uptime Kuma `2.5.13` (loopback `8002`, public status page via shared Caddy) and the
+metrics stack (cAdvisor, node-exporter, Prometheus `9090`, Alertmanager `9093`,
+Grafana `3000` — all loopback). Repo2 is public over HTTPS at
+`repo2.<server-ip>.sslip.io`; production `caja-chica-bot` healthy (13 containers
+total: 8 repo2 + 5 caja-chica-bot; the shared Caddy is one of the 5). 2026-12-19:
+server hardened via Ansible (`deploy` user,
+2 GB swap, SSH keys-only, fail2ban, UFW active) and reboot window done. Earlier same
+day (Phase 10 Session 0): server inventoried live by SSH —
 `ubuntu-4gb-fsn1-1`, CX23, 2 vCPU / 4 GB RAM / 40 GB disk, `x86_64`, Ubuntu 26.04.1 LTS,
 one node; provider gate resolved to this owned server (no incremental cost); Terraform
 CLI verified (`E:\Datos\tools\terraform\terraform.exe` → v1.17.2); `infra/` created and
@@ -138,7 +144,7 @@ Read-only inventory (evidence: `screenshots/stage-10/session-0/01-hetzner-prefli
 | Public ports | 22 (SSH), 80 + 443 (Caddy). App's 8000 and Redis 6379 are internal only |
 | Production stack | `/opt/caja-chica-bot`: app, worker, beat, Caddy, Redis — all healthy; `https://cajachicacr.com/health` → healthy |
 | Access | `ssh root@<public IP>` with `C:\Users\XPC\.ssh\id_ed25519` (key only; IP kept out of repo docs) |
-| Repo2 isolation (deployed 2026-12-19) | `/opt/repo2` — Compose project `repo2`, own network `repo2_default`, own volume `repo2_postgres_data`, own `.env` (600, owner `deploy`, fresh server-side secrets); `erickdev8/mi-app:1de8efc4` (latest automatic CD deploy; earlier `b5feecd5`, `ad354e14`, `e50f0e8d`, `0b62cf5b`, `1a1f0c55`, `59bb6ca2`, `0fe49d99`) + `postgres:16` healthy; bound only `127.0.0.1:8001:8000` on the host (+ SSH tunnel) and public over HTTPS at `repo2.<server-ip>.sslip.io` via the shared production Caddy container (Stage 13 Session 1, 2026-12-20; runtime network connect to `repo2_default` — see stage-13 limitation); journal entries id 1–9; log limits `json-file` `10m`×`3` on both Repo2 services with force-recreate persistence proof (Stage 13 Session 2, 2026-12-20); nightly encrypted `pg_dump` cron 03:15 as `deploy` (retention 7, `/opt/repo2/backups/`, restore drill 3.6 s; scheduled off-site rclone remote pending a free-tier account — Stage 13 Session 3, 2026-12-20); evidence `screenshots/stage-10/session-2/` (01–03) + `stage-12/session-1/01-cd-ssh-setup.txt` + `02-first-auto-deploy.txt` |
+| Repo2 isolation (deployed 2026-12-19) | `/opt/repo2` — Compose project `repo2`, own network `repo2_default`, own volume `repo2_postgres_data`, own `.env` (600, owner `deploy`, fresh server-side secrets); `erickdev8/mi-app:1de8efc4` (latest automatic CD deploy; earlier `b5feecd5`, `ad354e14`, `e50f0e8d`, `0b62cf5b`, `1a1f0c55`, `59bb6ca2`, `0fe49d99`) + `postgres:16` healthy; bound only `127.0.0.1:8001:8000` on the host (+ SSH tunnel) and public over HTTPS at `repo2.<server-ip>.sslip.io` via the shared production Caddy container (Stage 13 Session 1, 2026-12-20; runtime network connect to `repo2_default` — see stage-13 limitation); journal entries id 1–9; log limits `json-file` `10m`×`3` on both Repo2 services with force-recreate persistence proof (Stage 13 Session 2, 2026-12-20); nightly encrypted `pg_dump` cron 03:15 as `deploy` (retention 7, `/opt/repo2/backups/`, restore drill 3.6 s; scheduled off-site rclone remote pending a free-tier account — Stage 13 Session 3, 2026-12-20); Uptime Kuma `2.5.13` on loopback `8002` + volume `uptime_kuma_data`, monitor of public `/health` every 60 s and public status page `status.repo2.<server-ip>.sslip.io/status/repo2` via the shared Caddy (Phase 14 Session 1, 2026-12-20); metrics stack `cadvisor:v0.55.1`, `node-exporter:v1.13.1`, `prometheus:v3.17.0` (loopback `9090`, 15 s scrape, 7 d / 512 MB retention), `alertmanager:v0.35.1` (loopback `9093`) and `grafana:13.3.3` (loopback `3000`, provisioned datasource + `Repo2 — Node overview` / `Repo2 — Containers overview` dashboards) with configs versioned in `monitoring/` (Phase 14 Session 2, 2026-12-20); evidence `screenshots/stage-10/session-2/` (01–03) + `stage-12/session-1/01-cd-ssh-setup.txt` + `02-first-auto-deploy.txt` |
 | CD over SSH (Stage 12 Session 1, 2026-12-19) | `.github/workflows/ci.yml` job `deploy` (push-only, develop + tags; needs docker + smoke-test): SSH as `deploy` using dedicated key `repo2-cd-github-actions` → set `IMAGE_TAG` → `docker compose -p repo2 pull app` + `up -d` → health loop → journal record → rollback on failure. GitHub repo secrets set: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (values never shown). `/opt/repo2` owned by `deploy:deploy` (Ansible tag `repo2`). **Validated end-to-end:** run #179 (`e50f0e8` → `e50f0e8d`, journal id 5) and run #180 (`ad354e1` → `ad354e14`, journal id 6); every push to `develop` auto-deploys its image tag. Rollback drill pending (Session 3) |
 | Terraform adoption (`infra/`, 2026-12-19) | `hcloud_server.owned` imported (ID 165029892); `plan` = `No changes`; `prevent_destroy = true`; provider `hetznercloud/hcloud` v1.72.0 (lock committed); Read-only token confirmed (write attempt → HTTP 403, GET → 200) |
 | Local secrets / state (never committed) | root `.env` holds `TF_VAR_hcloud_token` (Read-only token; `.gitignore` line 26); `infra/terraform.tfstate` + `infra/.terraform/` ignored by `infra/.gitignore` |

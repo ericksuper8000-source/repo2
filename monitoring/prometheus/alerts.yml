@@ -1,0 +1,3 @@
+# Repo2 alert rules (Prometheus) — populated in Phase 14 Session 3.
+# Kept as a valid (empty) rule file so prometheus.yml can reference it from Session 2.
+groups: []

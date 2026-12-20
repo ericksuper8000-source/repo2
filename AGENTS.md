@@ -82,7 +82,16 @@ the **product-first principle** (ADR-0016). The route:
 `pg_dump` cron (03:15, retention 7, `scripts/pg-backup.sh` +
 `docs/runbook-backups.md`), restore drill **3.6 s** verified, today's dump copied
 off-server (sha matched); scheduled rclone→R2/Drive remote **pending the student's
-free account** (hook ready). Next: Phase 14 (observability).
+free account** (hook ready). **Stage 14 Session 1 ✅ 2026-12-20**: Uptime Kuma
+`2.5.13` (loopback `8002`, volume `uptime_kuma_data`) provisioned headlessly;
+monitor of public `/health` every 60 s (UP) + public status page
+`status.repo2.<server-ip>.sslip.io/status/repo2` via the shared Caddy.
+**Stage 14 Session 2 ✅ 2026-12-20**: metrics stack in `/opt/repo2` — cAdvisor
+`v0.55.1`, node-exporter `v1.13.1`, Prometheus `v3.17.0` (loopback 9090), Alertmanager
+`v0.35.1` (9093), Grafana `13.3.3` (3000, provisioned datasource + 2 dashboards);
+4/4 targets up, 15/15 panel queries with data; configs versioned in `monitoring/`.
+Local `develop` only — **never push without explicit request**. Next: Phase 14
+Session 3 (Telegram alerts + drill).
   Pending: student verification answers (deferred until the project is finished). GitLab
   public/private (ADR-0014), secret scopes/rotation (ADR-0013/0015).
 

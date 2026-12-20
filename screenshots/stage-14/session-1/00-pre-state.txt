@@ -1,0 +1,15 @@
+=== prep 2026-12-20T15:46:24+00:00 host=ubuntu-4gb-fsn1-1 ===
+--- caddy networks (must include repo2_default) ---
+caja-chica-bot_internal repo2_default 
+
+--- port 8002 free? ---
+8002 free
+--- python venv module? ---
+venv module OK
+Python 3.14.4
+--- disk ---
+/dev/sda1        38G   14G   23G  38% /
+--- health ---
+{"status":"ok","database":"ok"}
+{"redis":"ok","celery":"ok","status":"healthy"}
+PREP_EXIT=0

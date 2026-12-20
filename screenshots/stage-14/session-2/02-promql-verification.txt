@@ -1,0 +1,70 @@
+===== STAGE 14 S2 - PromQL verification of dashboards' queries =====
+timestamp: 2026-12-20T10:03:27-06:00
+--- count by name of container_last_seen ---
+  None => 1
+  repo2-grafana-1 => 1
+  caja-chica-bot-worker-1 => 1
+  caja-chica-bot-app-1 => 1
+  caja-chica-bot-beat-1 => 1
+  caja-chica-bot-redis-1 => 1
+  repo2-cadvisor-1 => 1
+  repo2-app-1 => 1
+  repo2-db-1 => 1
+  caja-chica-bot-caddy-1 => 1
+  repo2-prometheus-1 => 1
+  repo2-uptime-kuma-1 => 1
+  repo2-alertmanager-1 => 1
+  repo2-node-exporter-1 => 1
+--- which metrics carry weird names (check each family) ---
+metric container_cpu_usage_seconds_total:
+  series= 14 names= ['None', 'caja-chica-bot-app-1', 'caja-chica-bot-beat-1', 'caja-chica-bot-caddy-1', 'caja-chica-bot-redis-1', 'caja-chica-bot-worker-1', 'repo2-alertmanager-1', 'repo2-app-1', 'repo2-cadvisor-1', 'repo2-db-1', 'repo2-grafana-1', 'repo2-node-exporter-1', 'repo2-prometheus-1', 'repo2-uptime-kuma-1']
+metric container_memory_working_set_bytes:
+  series= 14 names= ['None', 'caja-chica-bot-app-1', 'caja-chica-bot-beat-1', 'caja-chica-bot-caddy-1', 'caja-chica-bot-redis-1', 'caja-chica-bot-worker-1', 'repo2-alertmanager-1', 'repo2-app-1', 'repo2-cadvisor-1', 'repo2-db-1', 'repo2-grafana-1', 'repo2-node-exporter-1', 'repo2-prometheus-1', 'repo2-uptime-kuma-1']
+metric container_start_time_seconds:
+  series= 14 names= ['None', 'caja-chica-bot-app-1', 'caja-chica-bot-beat-1', 'caja-chica-bot-caddy-1', 'caja-chica-bot-redis-1', 'caja-chica-bot-worker-1', 'repo2-alertmanager-1', 'repo2-app-1', 'repo2-cadvisor-1', 'repo2-db-1', 'repo2-grafana-1', 'repo2-node-exporter-1', 'repo2-prometheus-1', 'repo2-uptime-kuma-1']
+metric container_last_seen:
+  series= 14 names= ['None', 'caja-chica-bot-app-1', 'caja-chica-bot-beat-1', 'caja-chica-bot-caddy-1', 'caja-chica-bot-redis-1', 'caja-chica-bot-worker-1', 'repo2-alertmanager-1', 'repo2-app-1', 'repo2-cadvisor-1', 'repo2-db-1', 'repo2-grafana-1', 'repo2-node-exporter-1', 'repo2-prometheus-1', 'repo2-uptime-kuma-1']
+--- container_last_seen for repo2-* (labels sample) ---
+  repo2-grafana-1 | image= grafana/grafana:13.3.3 | id= /system.slice/docker-1c709209334fbe9c6092c
+  repo2-cadvisor-1 | image= gcr.io/cadvisor/cadvisor:v0.55.1 | id= /system.slice/docker-1eff97c02a1b9ffbb5383
+  repo2-app-1 | image= erickdev8/mi-app:72f04545 | id= /system.slice/docker-1aa43cf919e6254e9cd07
+  repo2-db-1 | image= postgres:16 | id= /system.slice/docker-dc0e581aac532a9896577
+  repo2-prometheus-1 | image= prom/prometheus:v3.17.0 | id= /system.slice/docker-8dea1b9b25df2862433a3
+  repo2-uptime-kuma-1 | image= louislam/uptime-kuma:2.5.13 | id= /system.slice/docker-f34cb516170670917b42c
+  repo2-alertmanager-1 | image= prom/alertmanager:v0.35.1 | id= /system.slice/docker-d4eac9e701979cbd00e87
+  repo2-node-exporter-1 | image= prom/node-exporter:v1.13.1 | id= /system.slice/docker-8b7593b4c73baeba1a3a1
+--- container_cpu rate top 15 ---
+  repo2-grafana-1 => 0.0831 cores
+  repo2-cadvisor-1 => 0.0206 cores
+  repo2-app-1 => 0.0101 cores
+  repo2-db-1 => 0.0084 cores
+  caja-chica-bot-app-1 => 0.0059 cores
+  caja-chica-bot-redis-1 => 0.0055 cores
+  repo2-prometheus-1 => 0.0045 cores
+  repo2-uptime-kuma-1 => 0.0043 cores
+  repo2-alertmanager-1 => 0.0009 cores
+  caja-chica-bot-worker-1 => 0.0007 cores
+  repo2-node-exporter-1 => 0.0004 cores
+  caja-chica-bot-caddy-1 => 0.0001 cores
+  caja-chica-bot-beat-1 => 0.0 cores
+--- container memory top 15 ---
+  repo2-grafana-1 => 473.4 MiB
+  repo2-cadvisor-1 => 233.2 MiB
+  caja-chica-bot-worker-1 => 182.4 MiB
+  repo2-uptime-kuma-1 => 149.0 MiB
+  repo2-prometheus-1 => 107.6 MiB
+  caja-chica-bot-app-1 => 89.2 MiB
+  caja-chica-bot-beat-1 => 84.4 MiB
+  repo2-app-1 => 55.6 MiB
+  caja-chica-bot-caddy-1 => 46.9 MiB
+  repo2-db-1 => 24.1 MiB
+  repo2-node-exporter-1 => 19.3 MiB
+  repo2-alertmanager-1 => 18.8 MiB
+  caja-chica-bot-redis-1 => 7.1 MiB
+--- changes over 24h (restart signal) ---
+  series= 13 ; sample: [('repo2-grafana-1', '0'), ('caja-chica-bot-worker-1', '0'), ('caja-chica-bot-app-1', '0'), ('caja-chica-bot-beat-1', '0'), ('caja-chica-bot-redis-1', '0'), ('repo2-cadvisor-1', '0')]
+--- running containers query ---
+  13
+--- container uptime sample ---
+  repo2-app-1 uptime s => 1348.433000087738
+INSPECT_EXIT=0

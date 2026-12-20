@@ -79,6 +79,123 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Stage 14 Session 2 COMPLETE: metrics stack (cAdvisor + node-exporter + Prometheus + Alertmanager + Grafana) + 2 provisioned dashboards; README & docs refreshed
+
+**Phase / Stage:** Phase 14 — Observability & Alerting · Stage 14 Session 2 —
+**metrics & dashboards done**. Executed over SSH by the AI agent at the student's
+explicit request ("hazlo"); student also asked to update the documentation and the
+README (it was outdated). **Local `develop` only, nothing pushed** (no push was
+authorized for this step). Evidence: `screenshots/stage-14/session-2/`
+(`01-metrics-stack.txt`, `02-promql-verification.txt`,
+`03-panels-validation.txt`; server IP redacted).
+
+- **Pre-state:** server 3.7 GiB RAM (2.5 GiB available), disk 45% (20G free), repo2
+  stack at `72f04545` healthy, production healthy.
+- **Images chosen & verified multi-arch (amd64+arm64):** `gcr.io/cadvisor/cadvisor:v0.55.1`
+  (Docker Hub google/cadvisor is stale/amd64-only), `prom/node-exporter:v1.13.1`,
+  `prom/prometheus:v3.17.0`, `prom/alertmanager:v0.35.1`, `grafana/grafana:13.3.3`.
+- **Repo configs (new, versioned):** `monitoring/prometheus/prometheus.yml` (4 jobs:
+  prometheus, cadvisor, node, alertmanager; 15 s scrape; alerting → alertmanager:9093;
+  `rule_files: alerts.yml`), `monitoring/prometheus/alerts.yml` (valid empty rules
+  placeholder for Session 3), `monitoring/alertmanager/alertmanager.yml` (catch-all
+  receiver for now), `monitoring/grafana/provisioning/datasources/prometheus.yml`
+  (uid `prometheus`), `.../dashboards/dashboards.yml` (provider → folder Repo2),
+  `monitoring/grafana/dashboards/node-overview.json` (7 panels) and
+  `containers-overview.json` (5 panels), `monitoring/README.md`. Root
+  `docker-compose.yml` gained the 5 services + 3 volumes (single stack per ADR-0011).
+- **Server apply:** `monitoring/` copied to `/opt/repo2/monitoring` as `deploy`
+  (tar pipe); compose backed up (`docker-compose.yml.bak-20261220-stage14s2`), 5
+  services + 3 volumes inserted (diff = additions only), `config -q` valid, images
+  pulled, `up -d` → `cadvisor`, `node-exporter`, `prometheus`, `alertmanager`,
+  `grafana` started; existing app/db/kuma untouched. `GRAFANA_ADMIN_PASSWORD`
+  provisioned to server + workstation `.env` (never printed; `.env` still
+  `deploy:deploy` 600).
+- **Verification:** Prometheus ready; 4/4 targets `up`; `count(up)`=4;
+  node metrics (CPU busy %, memory %, root disk %, disk free bytes, boot time) and
+  container metrics (13 real containers: 8 repo2 + 5 caja-chica-bot) all return data;
+  Alertmanager `/-/ready` OK; Grafana `/api/health` OK v13.3.3; provisioned datasource
+  healthy through Grafana; 2 dashboards in folder Repo2; **all 15/15 panel queries**
+  validated through Grafana's datasource proxy. **Memory headroom tuned:** cAdvisor
+  limit 256m→384m, Grafana 512m→768m (only those two recreated; Grafana healthy
+  again). Host after: ~1.6 GiB used, ~2.1 GiB available. Production
+  `cajachicacr.com/health` healthy before/after; repo2 `/health` ok.
+- **Notes / honest gotchas:** the first `docker compose pull` log was verbose
+  (layer progress lines); `diff --stat` is unsupported on the server's busybox diff
+  (evidence only, harmless); the "weird names" in `/api/v1/label/name/values`
+  (`0`, `1`, `Ubuntu`…) come from other cAdvisor metric families and do NOT appear in
+  the panel queries (dashboards filter `name!=""`); the 2 extra series in the
+  "starts in last 24h" panel right after the limit tune were stale series of the
+  recreated cadvisor/grafana containers (Prometheus staleness resolves them).
+- **Docs updated locally on `develop` (uncommitted, not pushed):** repo
+  `docker-compose.yml`, `monitoring/` (new), stage-14 (Session 2 items), execution-plan
+  (Current Status, Phase 14 checklist/status, General Status table, repo-state note,
+  Last completed item), this entry, environment.md, AGENTS.md and a **full README
+  refresh** (status date → 2026-12-20, current running state incl. observability stack,
+  corrected story items 11–12, repository layout with monitoring/ + runbooks +
+  scripts/pg-backup.sh, phase map, First Steps). Memory folder synced.
+- **Next session:** Phase 14 Session 3 — Telegram bot token (student's own bot,
+  secret), Prometheus alert rules (app down, disk > 80 %, CPU > 90 %, container
+  restart loop), Alertmanager → Telegram receiver, and the **alert drill** (stop the
+  app → alert on the phone → evidence). Remaining pending decision: free R2/Drive
+  account for the scheduled off-site backup remote.
+
+---
+
+## 2026-12-20 — Stage 14 Session 1 COMPLETE: Uptime Kuma 2.5.13 (headless provisioning), /health every 60 s, public status page live
+
+**Phase / Stage:** Phase 14 — Observability & Alerting · Stage 14 Session 1 —
+**Uptime Kuma done**. Executed over SSH by the AI agent at the student's request
+("hazlo" = the Phase 14 option; the alternative R2 account creation needs the
+student's own account and was left as a pending decision), **local `develop`
+only, nothing pushed** (no push was authorized for this step).
+Evidence: `screenshots/stage-14/session-1/00-pre-state.txt` (pre), `01-kuma-deploy.txt`
+(deploy; initial 302 wait explained below), `02-provision.txt` (DB setup),
+`03-libs-introspect.txt` (API introspection), `04-provision.txt` (admin+monitor+
+status page), `05-public-status.txt` (public route) — server IP redacted throughout.
+
+- **Deploy (loopback first, nothing public until admin exists):** service
+  `uptime-kuma` added to server `/opt/repo2/docker-compose.yml` (backup
+  `…bak-20261220-stage14s1`, diff = new service + volume only, `config -q` valid)
+  and to the repo compose identically: image pinned `louislam/uptime-kuma:2.5.13`
+  (stable; amd64/arm64 verified on Docker Hub), `127.0.0.1:8002:3001`, named volume
+  `repo2_uptime_kuma_data`, `json-file` limits `10m`×`3`, `TZ=UTC`. Only the new
+  service was started (`up -d uptime-kuma`); first-boot 302s go to `/setup-database`
+  (waiting-for-user-action state — expected, container healthy).
+- **Headless provisioning (the interesting part):** the frontend bundle was
+  inspected on the server to learn the exact setup calls instead of guessing:
+  `GET /setup-database-info` → `POST /setup-database {"dbConfig":{"type":"sqlite"}}`
+  (ok, server reinitializes) → socket `emit("setup", username, password)` creates
+  the first admin → `login` → monitor via `uptime-kuma-api2` 2.11.2 `MonitorBuilder`.
+  Python tooling had to be bootstrapped into `/tmp/kuma-libs` (no pip/venv on the
+  server; **temporary libs and venv attempts fully removed afterwards** — the
+  server's package state was never modified). Admin password (`admin` user)
+  dual-stored in server + workstation gitignored `.env` files, never printed.
+- **Monitor:** #1 `Repo2 — /health (public HTTPS)`, interval **60 s**, URL = the
+  public HTTPS `/health` (validates Caddy+TLS+app end-to-end). First heartbeat
+  **UP, 476 ms** at 15:54:04 UTC.
+- **Status page:** slug `repo2`, title *Repo2 — Deploy Journal*, group `Services`
+  = [monitor 1] (via `addStatusPage` + `save_status_page`).
+- **Public route:** new site `status.repo2.<server-ip>.sslip.io` appended to the
+  production `Caddyfile` (backup `Caddyfile.bak-20261220-stage14s1`, sha matched,
+  `caddy validate` OK, graceful reload, no recreate) → `repo2-uptime-kuma-1:3001`.
+  DNS verified first (sslip accepts the extra `status.` label). Cert: Let's
+  Encrypt YE2, `Verify return code: 0`. Public page 200 (title present),
+  heartbeat API `status=1`, dashboard root 302 (login). **Verified externally**
+  from the workstation: page 200 + `ssl_verify_result=0` + heartbeat UP.
+  Security note: the dashboard login is reachable on this subdomain (strong
+  generated password, first-user creation done before exposure); the dashboard
+  itself remains primarily a loopback/`8002` service on the host.
+- **Docs updated locally on `develop` (uncommitted, not pushed):** repo
+  `docker-compose.yml` (kuma service + volume), stage-14 (Session 1 items),
+  execution-plan (Current Status, Phase 14 checklist/status, repo-state note,
+  General Status), this entry, environment.md, README, AGENTS.md. Memory synced.
+- **Next session:** Phase 14 Session 2 — cAdvisor + Prometheus + Alertmanager in
+  the Repo2 stack, Grafana dashboards, configs versioned in `monitoring/`.
+  (Optional Session 1 leftover, deferred: link the status page from the README —
+  the sslip URL embeds the server IP, which the repo keeps redacted.)
+
+---
+
 ## 2026-12-20 — Pushed: develop `1de8efc` to both remotes, CI/CD run 50643945824 green (deploy journal id 9), promoted to `master`
 
 **Phase / Stage:** publication of today's work (Stage 12 Session 3 + Stage 13

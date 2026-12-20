@@ -1,0 +1,12 @@
+# Repo2 Alertmanager config (Phase 14 Sessions 2–3).
+# Session 2: service up with a single catch-all receiver (no external channel yet).
+# Session 3 adds Telegram credentials as an env-expanded receiver.
+route:
+  receiver: "default"
+  group_by: ["alertname"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: "default"

@@ -35,11 +35,27 @@ stages — it tells you exactly where the project is and what to do next.
   are unchanged; the Compose production path stays in charge until Phase 16
   drills earn promotion. HA honesty: ≥2 real nodes required for inter-server
   HA claims; single-node Hetzner = Minikube simulation, labelled as such.
-- **Current phase:** Phase 13 — **Production Hardening: Nginx, HTTPS, persistence,
-  backups** (current, in progress). Phase 12 core is complete (see below). Stage:
-  `docs/stages/stage-13-hardening-https-backups.md`.
-- **Current stage / task:** **Stage 12 Session 3 — rollback drill + runbook COMPLETE
-  (2026-12-20)**: deliberately broken local tag `brokendrill1` (never pushed to a
+- **Current phase:** Phase 14 — **Observability & Alerting** (current, in progress).
+  Phases 12 and 13 are complete (Phase 13: one scheduled off-site backup remote pending
+  the student's free account). Stage:
+  `docs/stages/stage-14-observability-alerting.md`.
+- **Current stage / task:** **Stage 14 Session 2 — metrics & dashboards COMPLETE
+  (2026-12-20)**: cAdvisor `v0.55.1`, node-exporter `v1.13.1`, Prometheus `v3.17.0`,
+  Alertmanager `v0.35.1`, Grafana `13.3.3` added to `/opt/repo2` compose (backup
+  `docker-compose.yml.bak-20261220-stage14s2`, `config -q` valid; loopback-only host
+  ports 9090/9093/3000; named volumes `prometheus_data`, `alertmanager_data`,
+  `grafana_data`; log limits `10m`×`3`; mem limits 384m/64m/512m/128m/768m). All 4
+  Prometheus scrape jobs `up` (prometheus, cadvisor, node, alertmanager); 13 real
+  containers seen; Grafana provisioned (datasource `prometheus`, dashboards
+  `Repo2 — Node overview` 7 panels + `Repo2 — Containers overview` 5 panels; all
+  **15/15** panel queries return data via Grafana API); configs versioned in
+  `monitoring/`. Production healthy throughout. Evidence
+  `screenshots/stage-14/session-2/01-metrics-stack.txt`,
+  `02-promql-verification.txt`, `03-panels-validation.txt`.
+  **Next:** Phase 14 Session 3 — alert rules (app down, disk > 80 %, CPU > 90 %,
+  restart loop) + Telegram bot + **alert drill**.
+  **Previous records — Stage 12 Session 3 — rollback drill + runbook COMPLETE
+  (2026-12-20):** deliberately broken local tag `brokendrill1` (never pushed to a
   registry) deployed as `deploy` in `/opt/repo2` → healthcheck failed after
   **38.6 s** → rollback to previous tag `b5feecd5` → `/health` ok; **total recovery
   54.8 s**; journal **id 8** (`rollback`, `deployed_by: rollback-drill`); runbook
@@ -69,10 +85,22 @@ stages — it tells you exactly where the project is and what to do next.
   today's dump copied off-server to the workstation (sha matched). Scheduled
   rclone→R2/Drive remote still pending the student's account (`RCLONE_REMOTE` hook
   ready; no rclone/accounts exist yet). Evidence `screenshots/stage-13/session-3/`.
-  **Next:** Phase 14 Session 1 — Uptime Kuma `/health` monitoring (ADR-0011).
-- **Where we are right now (2026-12-19 end of day):**
-  - **Done:** Phases 0–9 complete. Phase 9 closed 2026-12-18 (Deploy Journal product,
-    CI/CD v2, releases `v1.0.1`/`v1.1.0`, local demo deployment id 2).
+  **Phase 14 Session 1 complete (2026-12-20):** Uptime Kuma `2.5.13` deployed on
+  loopback (`127.0.0.1:8002`, named volume, log limits), provisioned headlessly
+  (SQLite + first admin via socket API; password dual-stored server/workstation
+  `.env`, never printed); monitor #1 checks the **public** `/health` every **60 s**
+  (first heartbeat UP, 476 ms); public status page at
+  `status.repo2.<server-ip>.sslip.io/status/repo2` via the shared Caddy (backup +
+  validate + graceful reload, LE cert verify 0), verified externally. Production
+  healthy throughout. Evidence `screenshots/stage-14/session-1/00-pre-state.txt` …
+  `05-public-status.txt`.
+- **Where we are right now (running record — updated 2026-12-20):**
+  - **Done:** Phases 0–13 complete (operational scope; Phase 13 pending only the
+    scheduled off-site backup remote, needs the student's free account). Phase 9
+    closed 2026-12-18 (Deploy Journal product, CI/CD v2, releases `v1.0.1`/`v1.1.0`,
+    local demo deployment id 2); Phase 12 CD over SSH + rollback drill done
+    2026-12-19/20; Phase 13 hardening (HTTPS, persistence, logs, secrets, backups +
+    restore drill) done 2026-12-20.
   - **Phase 10 / Stage 10 — operational on the owned Hetzner server**
     (`ubuntu-4gb-fsn1-1`, CX23, `x86_64`, Ubuntu 26.04.1 LTS, 1 node):
     - Session 0 closed — server inventoried by SSH and **adopted** in Terraform
@@ -142,8 +170,18 @@ stages — it tells you exactly where the project is and what to do next.
     restore drill into throwaway PostgreSQL in **3.6 s** (8 deployments, id 8
     verified); today's dump copied off-server (sha matched). Pending: R2/Drive
     scheduled remote needs the student's account (hook ready).
-  - **Next single step:** Phase 14 Session 1 — observability: Uptime Kuma checking
-    Repo2 `/health` every 60 s (ADR-0011), public status page if time permits.
+  - **Phase 14 Session 1 complete (2026-12-20):** Uptime Kuma deployed + provisioned
+    headlessly; monitor `/health` every 60 s (UP); public status page live via Caddy
+    (`status.repo2.<server-ip>.sslip.io/status/repo2`).
+  - **Phase 14 Session 2 complete (2026-12-20):** metrics stack deployed
+    (cAdvisor `v0.55.1`, node-exporter `v1.13.1`, Prometheus `v3.17.0`, Alertmanager
+    `v0.35.1`, Grafana `13.3.3`; loopback ports 9090/9093/3000; volume/retention
+    7 d / 512 MB); all 4 Prometheus targets `up`; Grafana provisioned with datasource
+    `prometheus` + `Repo2 — Node overview` (7 panels) and
+    `Repo2 — Containers overview` (5 panels), **15/15** panel queries with data;
+    configs in `monitoring/`; memory limits tuned (cadvisor 384m, grafana 768m).
+  - **Next single step:** Phase 14 Session 3 — alert rules (app down, disk > 80 %,
+    CPU > 90 %, container restart loop) + Telegram bot + **alert drill**.
   - **Deferred (student decision 2026-12-19):** the six Terraform comprehension answers —
     finish the project first, then review together.
   - **Stage 10 close-out still open:** Mentor Questions/report (comprehension, same
@@ -167,7 +205,19 @@ stages — it tells you exactly where the project is and what to do next.
   locally (`deploy` job in `ci.yml`, `deploy` owns `/opt/repo2`, deploy key + GitHub
   secrets, simulated deploy `0b62cf5b` journal id 4; pending push); pushed 0b62cf5
   (README status, CI run #178 green).
-- **Last completed item:** 2026-12-20 — **Stage 13 Session 3 backups + restore drill**:
+- **Last completed item:** 2026-12-20 — **Stage 14 Session 2 metrics & dashboards**:
+  cAdvisor v0.55.1 + node-exporter v1.13.1 → Prometheus v3.17.0 (15 s scrape, 7 d
+  retention) → Alertmanager v0.35.1 → Grafana 13.3.3 (provisioned datasource +
+  `Repo2 — Node overview` 7-panel and `Repo2 — Containers overview` 5-panel
+  dashboards; all 4 scrape jobs up; 15/15 panel queries return data); loopback-only
+  host ports 9090/9093/3000; configs versioned in `monitoring/`; evidence
+  `screenshots/stage-14/session-2/`; production healthy throughout. Previous same
+  day — **Stage 14 Session 1 Uptime Kuma**: container
+  `2.5.13` on loopback `8002` with named volume + log limits; headless provisioning
+  (SQLite setup, first admin, monitor #1 `/health` every 60 s — first heartbeat UP
+  476 ms, status page slug `repo2`); public route via existing Caddy
+  (`status.repo2.<server-ip>.sslip.io`, LE verify 0), verified externally. Earlier
+  same day — **Stage 13 Session 3 backups + restore drill**:
   nightly encrypted `pg_dump` cron 03:15 as `deploy` (retention 7,
   `scripts/pg-backup.sh`, `docs/runbook-backups.md`); first dump verified (1,632 B,
   sha256 in evidence); restore drill into throwaway PostgreSQL in **3.6 s**
@@ -517,6 +567,40 @@ stages — it tells you exactly where the project is and what to do next.
   `master` fast-forwarded `b5feecd→1de8efc` and pushed to both remotes
   (`develop:master`); all refs verified at `1de8efc`, content parity diffs empty.
   This traceability commit is pushed the same way (its tag auto-deploys next).
+- **2026-12-20 — Stage 14 Session 1 (server applied to Repo2 only; docs local on
+  `develop`, NOT pushed — no push was authorized for this step):** `uptime-kuma`
+  service added to server compose (backup `docker-compose.yml.bak-20261220-stage14s1`,
+  diff = service+volume only, `config -q` valid) + repo compose; image pinned
+  `louislam/uptime-kuma:2.5.13` (amd64/arm64 on Docker Hub), loopback
+  `127.0.0.1:8002:3001`, volume `repo2_uptime_kuma_data`, log limits `10m`×`3`.
+  Headless provisioning: `POST /setup-database` (SQLite) → socket `setup`
+  (admin `admin`, password dual-stored server/workstation `.env`, never printed;
+  temp `/tmp` libs removed) → monitor #1 public `/health` every 60 s (first
+  heartbeat UP 476 ms) → status page `repo2` (group `Services`=[1]). Public route:
+  Caddyfile backup `Caddyfile.bak-20261220-stage14s1` + validate/graceful reload →
+  `status.repo2.<server-ip>.sslip.io` (LE cert verify 0); page + heartbeat API
+  verified externally; production healthy throughout. Evidence
+  `screenshots/stage-14/session-1/00-pre-state.txt` … `05-public-status.txt`.
+- **2026-12-20 — Stage 14 Session 2 (server applied to Repo2 only; docs local on
+  `develop`, NOT pushed — no push was authorized for this step):** `monitoring/`
+  copied to `/opt/repo2/monitoring` (prometheus.yml, alerts.yml placeholder,
+  alertmanager.yml, Grafana provisioning + 2 dashboard JSONs, README); server compose
+  backed up (`docker-compose.yml.bak-20261220-stage14s2`) and 5 services + 3 volumes
+  inserted (config valid); images pulled and started: `cadvisor` v0.55.1,
+  `node-exporter` v1.13.1, `prometheus` v3.17.0, `alertmanager` v0.35.1, `grafana`
+  13.3.3 (all amd64+arm64 verified on their registries); loopback ports 9090/9093/3000;
+  log limits `10m`×`3`; named volumes `prometheus_data`, `alertmanager_data`,
+  `grafana_data`. `GRAFANA_ADMIN_PASSWORD` provisioned to server+workstation `.env`
+  (never printed). Verification: 4/4 Prometheus targets up, 13 real containers
+  (repo2 ×8 + caja-chica-bot ×5), node queries return CPU/RAM/disk/load/uptime,
+  Grafana health OK + datasource health OK + both dashboards provisioned with
+  **15/15** panel queries returning data; memory headroom tuned (cadvisor limit
+  256m→384m, grafana 512m→768m, only those two recreated); production
+  `cajachicacr.com/health` healthy throughout; host after: ~1.6 GiB used, 2.1 GiB
+  available. Evidence `screenshots/stage-14/session-2/01-metrics-stack.txt` …
+  `03-panels-validation.txt`. Repo compose (same 5 services + 3 volumes) and
+  `monitoring/` added to the repo tree (local `develop`, uncommitted like the rest
+  of the docs — nothing pushed).
 
 ---
 
@@ -536,8 +620,8 @@ stages — it tells you exactly where the project is and what to do next.
 | CD simulation | ☒ Active (local Compose deploy of published image + journal write-back; Watchtower retired for product stack) |
 | SSH | ✅ Complete (Phase 8) |
 | VPS + IaC | 🔄 In progress (Phase 10 Session 0 closed + Session 1 complete: owned Hetzner adopted in Terraform `infra/`; clean `plan`, read-only token, `prevent_destroy`; repo2 isolated stack healthy in `/opt/repo2` on `127.0.0.1:8001`) |
-| Observability | ⬜ Planned (Phase 14 — ADR-0011) |
-| Backups | ⬜ Planned (Phase 13) |
+| Observability | 🔄 In progress (Phase 14 — ADR-0011; Sessions 1–2 done 2026-12-20: Uptime Kuma + public status page; cAdvisor/node-exporter/Prometheus/Alertmanager/Grafana with 2 dashboards; alerts + Telegram drill next) |
+| Backups | ✅ Complete (Stage 13 S3, 2026-12-20: nightly encrypted `pg_dump`, retention 7, restore drill 3.6 s, manual off-server copy sha-verified; scheduled off-site remote pending the student's free account) |
 | Kubernetes/GitOps lab | ⬜ Planned (Phase 16 post-core stretch — ADR-0019; Minikube → Hetzner k3s) |
 
 ---
@@ -1020,9 +1104,15 @@ reaches the student's phone.
 
 **Stage document:** [`docs/stages/stage-14-observability-alerting.md`](docs/stages/stage-14-observability-alerting.md)
 
-- [ ] Uptime Kuma: checks on `/health` every 60 s; public status page
-- [ ] cAdvisor + Prometheus + Alertmanager (containers, ARM images verified per ADR-0010)
-- [ ] Grafana dashboards (node + containers) — versioned in `monitoring/`
+- [x] Uptime Kuma: checks on `/health` every 60 s; public status page
+      (`status.repo2.<server-ip>.sslip.io/status/repo2`) — Session 1, 2026-12-20
+- [x] cAdvisor + node-exporter + Prometheus + Alertmanager (containers, ARM images
+      verified per ADR-0010) — Session 2, 2026-12-20: pinned `cadvisor:v0.55.1`,
+      `node-exporter:v1.13.1`, `prometheus:v3.17.0`, `alertmanager:v0.35.1`;
+      4/4 scrape jobs up; loopback-only host ports; 7 d / 512 MB retention
+- [x] Grafana dashboards (node + containers) — versioned in `monitoring/` — Grafana
+      `13.3.3` provisioned (datasource uid `prometheus` + dashboards `repo2-node`
+      7 panels, `repo2-containers` 5 panels; 15/15 panel queries return data)
 - [ ] Alerts → **Telegram bot** (free API): app down, disk > 80 %, CPU > 90 %,
       container restart loop
 - [ ] **Alert drill:** stop the app → alert arrives on the phone → evidence logged
@@ -1030,7 +1120,9 @@ reaches the student's phone.
 - [ ] Dashboard + alert screenshots as portfolio evidence
 - [ ] Document + evidence + update state
 
-**Status:** ⬜ Pending
+**Status:** 🔄 In progress — Sessions 1–2 complete 2026-12-20 (Uptime Kuma + public
+status page; metrics stack + Grafana dashboards versioned in `monitoring/`).
+Next: Session 3 — alert rules + Telegram bot + alert drill.
 
 ---
 

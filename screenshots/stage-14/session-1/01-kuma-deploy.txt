@@ -1,0 +1,609 @@
+===== STAGE 14 SESSION 1 - UPTIME KUMA DEPLOY (loopback first) =====
+WSL control start: 2026-12-20T09:46:37-06:00
+--- apply start: 2026-12-20T15:46:42+00:00 host=ubuntu-4gb-fsn1-1 ---
+prod pre health OK
+repo2 pre health OK
+[15:46:48.426] backup compose -> docker-compose.yml.bak-20261220-stage14s1
+-rw-r--r-- 1 deploy deploy 1771 Dec 20 15:22 docker-compose.yml.bak-20261220-stage14s1
+[15:46:48.465] insert kuma service (as deploy)
+uptime-kuma service + volume inserted
+--- diff backup -> new compose ---
+--- docker-compose.yml.bak-20261220-stage14s1	2026-12-20 15:22:16.734776725 +0000
++++ docker-compose.yml	2026-12-20 15:46:48.501675680 +0000
+@@ -49,5 +49,21 @@
+         condition: service_healthy
+     restart: unless-stopped
+ 
++  uptime-kuma:
++    image: louislam/uptime-kuma:2.5.13
++    logging:
++      driver: json-file
++      options:
++        max-size: "10m"
++        max-file: "3"
++    environment:
++      TZ: UTC
++    ports:
++      - "127.0.0.1:8002:3001"
++    volumes:
++      - uptime_kuma_data:/app/data
++    restart: unless-stopped
++
+ volumes:
+   postgres_data:
++  uptime_kuma_data:
+[15:46:48.535] validate compose
+config valid
+[15:46:48.719] pull kuma image (pinned 2.5.13, multi-arch upstream)
+ Image louislam/uptime-kuma:2.5.13 Pulling 
+ aa8340eb347a Pulling fs layer 0B
+ dd051e1b8c92 Pulling fs layer 0B
+ 076cba098ace Pulling fs layer 0B
+ 0c4023204e5b Pulling fs layer 0B
+ aa4e89108622 Pulling fs layer 0B
+ cce880541c96 Pulling fs layer 0B
+ c9a78f3bb6b3 Pulling fs layer 0B
+ 72f3c2dd1b0c Pulling fs layer 0B
+ e82bdafc81fb Pulling fs layer 0B
+ 10137e1bd11b Pulling fs layer 0B
+ 9154acfb7f6b Pulling fs layer 0B
+ 5dd16e95d31e Pulling fs layer 0B
+ 96b2c12db395 Pulling fs layer 0B
+ 7d8de081ecaa Pulling fs layer 0B
+ 9e776a6cbb56 Pulling fs layer 0B
+ 5dd16e95d31e Download complete 0B
+ c9a78f3bb6b3 Downloading 2.097MB
+ cce880541c96 Download complete 0B
+ c9a78f3bb6b3 Downloading 6.291MB
+ aa4e89108622 Downloading 1.713MB
+ aa8340eb347a Downloading 8.389MB
+ aa4e89108622 Download complete 0B
+ c9a78f3bb6b3 Download complete 0B
+ aa8340eb347a Downloading 12.58MB
+ 72f3c2dd1b0c Download complete 0B
+ 10137e1bd11b Downloading 3.146MB
+ 10137e1bd11b Downloading 9.437MB
+ aa8340eb347a Downloading 17.83MB
+ e82bdafc81fb Downloading 1.049MB
+ e82bdafc81fb Downloading 6.291MB
+ 10137e1bd11b Downloading 15.73MB
+ aa8340eb347a Downloading 22.02MB
+ e82bdafc81fb Downloading 11.53MB
+ 10137e1bd11b Downloading 20.35MB
+ aa8340eb347a Downloading 27.26MB
+ e82bdafc81fb Downloading 16.78MB
+ 10137e1bd11b Download complete 0B
+ aa8340eb347a Downloading 33.55MB
+ 9154acfb7f6b Download complete 0B
+ e82bdafc81fb Download complete 0B
+ aa8340eb347a Downloading 40.89MB
+ 9e776a6cbb56 Download complete 0B
+ aa8340eb347a Downloading 49.28MB
+ dd051e1b8c92 Downloading 2.097MB
+ 076cba098ace Download complete 0B
+ aa8340eb347a Downloading 56.01MB
+ dd051e1b8c92 Downloading 8.389MB
+ aa8340eb347a Download complete 0B
+ dd051e1b8c92 Downloading 14.68MB
+ 0c4023204e5b Downloading 2.097MB
+ dd051e1b8c92 Downloading 18.87MB
+ 0c4023204e5b Downloading 6.291MB
+ 7d8de081ecaa Downloading 3.146MB
+ dd051e1b8c92 Downloading 24.12MB
+ 0c4023204e5b Downloading 11.53MB
+ 7d8de081ecaa Downloading 8.389MB
+ dd051e1b8c92 Download complete 0B
+ 0c4023204e5b Downloading 18.87MB
+ 96b2c12db395 Downloading 130.3kB
+ 7d8de081ecaa Downloading 14.68MB
+ dd051e1b8c92 Extracting 1B
+ 0c4023204e5b Downloading 24.12MB
+ 96b2c12db395 Download complete 0B
+ 7d8de081ecaa Downloading 18.87MB
+ dd051e1b8c92 Extracting 1B
+ 0c4023204e5b Downloading 30.41MB
+ 44136fa355b3 Already exists 0B
+ 7d8de081ecaa Downloading 29.36MB
+ dd051e1b8c92 Extracting 1B
+ 0c4023204e5b Downloading 35.65MB
+ 973905d408e1 Download complete 0B
+ 7d8de081ecaa Downloading 33.55MB
+ dd051e1b8c92 Extracting 1B
+ 0c4023204e5b Downloading 41.94MB
+ 7d8de081ecaa Downloading 39.85MB
+ dd051e1b8c92 Extracting 1B
+ 0c4023204e5b Downloading 49.28MB
+ 7d8de081ecaa Downloading 46.14MB
+ dd051e1b8c92 Extracting 1B
+ 7d8de081ecaa Downloading 53.48MB
+ 0c4023204e5b Download complete 0B
+ dd051e1b8c92 Extracting 1B
+ 7d8de081ecaa Downloading 60.82MB
+ dd051e1b8c92 Extracting 1B
+ 7d8de081ecaa Downloading 69.21MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 76.55MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 85.98MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 94.37MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 102.8MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 109.1MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 116.4MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 124.8MB
+ dd051e1b8c92 Extracting 2B
+ 7d8de081ecaa Downloading 133.2MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 144.7MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 154.1MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 165.7MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 169.9MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 175.1MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 183.5MB
+ dd051e1b8c92 Extracting 3B
+ 7d8de081ecaa Downloading 190.8MB
+ 076cba098ace Extracting 1B
+ dd051e1b8c92 Pull complete 0B
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 200.3MB
+ 076cba098ace Pull complete 0B
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 206.6MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 215MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 223.3MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 231.7MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 238MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 246.4MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 252.7MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 259MB
+ 0c4023204e5b Extracting 1B
+ 7d8de081ecaa Downloading 265.3MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 271.6MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 278.9MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 286.3MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 293.6MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 299.9MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 306.2MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 312.5MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 318.8MB
+ 0c4023204e5b Extracting 2B
+ 7d8de081ecaa Downloading 325.1MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 331.4MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 337.6MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 345MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 354.4MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 361.8MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 369.1MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 374.3MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 382.7MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 388MB
+ 0c4023204e5b Extracting 3B
+ 7d8de081ecaa Downloading 396.4MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Downloading 403.7MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Downloading 411MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Downloading 417.3MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Downloading 423.6MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Downloading 431MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Downloading 433.3MB
+ 0c4023204e5b Extracting 4B
+ 7d8de081ecaa Download complete 0B
+ 0c4023204e5b Extracting 4B
+ 0c4023204e5b Extracting 4B
+ 0c4023204e5b Extracting 4B
+ 0c4023204e5b Extracting 4B
+ 0c4023204e5b Extracting 5B
+ 0c4023204e5b Extracting 5B
+ 0c4023204e5b Extracting 5B
+ 0c4023204e5b Extracting 5B
+ aa4e89108622 Extracting 1B
+ 0c4023204e5b Pull complete 0B
+ aa4e89108622 Extracting 1B
+ cce880541c96 Pull complete 0B
+ aa4e89108622 Pull complete 0B
+ c9a78f3bb6b3 Extracting 1B
+ c9a78f3bb6b3 Extracting 1B
+ c9a78f3bb6b3 Extracting 1B
+ c9a78f3bb6b3 Extracting 1B
+ c9a78f3bb6b3 Extracting 1B
+ c9a78f3bb6b3 Pull complete 0B
+ 72f3c2dd1b0c Pull complete 0B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 1B
+ e82bdafc81fb Extracting 2B
+ e82bdafc81fb Extracting 2B
+ e82bdafc81fb Extracting 2B
+ e82bdafc81fb Extracting 2B
+ 10137e1bd11b Extracting 1B
+ e82bdafc81fb Pull complete 0B
+ 10137e1bd11b Extracting 1B
+ 10137e1bd11b Extracting 1B
+ 10137e1bd11b Extracting 1B
+ 10137e1bd11b Extracting 1B
+ 10137e1bd11b Extracting 1B
+ 10137e1bd11b Pull complete 0B
+ 9154acfb7f6b Extracting 1B
+ 5dd16e95d31e Pull complete 0B
+ 9154acfb7f6b Pull complete 0B
+ 96b2c12db395 Pull complete 0B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 1B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 2B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 3B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 4B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 5B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 6B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 7B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 8B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 9B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 10B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 11B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 12B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 13B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 14B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 15B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 16B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 17B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 18B
+ 7d8de081ecaa Extracting 19B
+ 7d8de081ecaa Extracting 19B
+ 7d8de081ecaa Extracting 19B
+ 9e776a6cbb56 Pull complete 0B
+ aa8340eb347a Extracting 1B
+ 7d8de081ecaa Pull complete 0B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 1B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 2B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 3B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 4B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 5B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 6B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 7B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 8B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 9B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 10B
+ aa8340eb347a Extracting 11B
+ aa8340eb347a Extracting 11B
+ aa8340eb347a Pull complete 0B
+ Image louislam/uptime-kuma:2.5.13 Pulled 
+[15:47:31.227] start ONLY uptime-kuma
+ Volume repo2_uptime_kuma_data Creating 
+ Volume repo2_uptime_kuma_data Creating 
+ Volume repo2_uptime_kuma_data Created 
+ Volume repo2_uptime_kuma_data Created 
+ Container repo2-uptime-kuma-1 Creating 
+ Container repo2-uptime-kuma-1 Created 
+ Container repo2-uptime-kuma-1 Starting 
+ Container repo2-uptime-kuma-1 Started 
+[15:47:32.839] wait loopback http://127.0.0.1:8002/
+[15:47:32.888] attempt 1 http=000000
+[15:47:35.928] attempt 2 http=000000
+[15:47:38.970] attempt 3 http=302
+[15:47:42.217] attempt 4 http=302
+[15:47:45.653] attempt 5 http=302
+[15:47:48.982] attempt 6 http=302
+[15:47:51.133] attempt 7 http=302
+[15:47:54.188] attempt 8 http=302
+[15:47:57.231] attempt 9 http=302
+[15:48:00.262] attempt 10 http=302
+[15:48:03.291] attempt 11 http=302
+[15:48:06.320] attempt 12 http=302
+[15:48:09.356] attempt 13 http=302
+[15:48:12.386] attempt 14 http=302
+[15:48:15.416] attempt 15 http=302
+KUMA NOT SERVING
+NAME                  IMAGE                         COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+repo2-uptime-kuma-1   louislam/uptime-kuma:2.5.13   "/usr/bin/dumb-init …"   uptime-kuma   47 seconds ago   Up 45 seconds (healthy)   127.0.0.1:8002->3001/tcp
+uptime-kuma-1  | Welcome to Uptime Kuma
+uptime-kuma-1  | Your Node.js version: 22.23.5
+uptime-kuma-1  | [36m2026-12-20T15:47:32Z[0m [[32mSERVER[0m] [36mINFO:[0m Env: production
+uptime-kuma-1  | [36m2026-12-20T15:47:33Z[0m [[32mSERVER[0m] [36mINFO:[0m Uptime Kuma Version: 2.5.13
+uptime-kuma-1  | [36m2026-12-20T15:47:33Z[0m [[32mSERVER[0m] [36mINFO:[0m Loading modules
+uptime-kuma-1  | [36m2026-12-20T15:47:35Z[0m [[32mSERVER[0m] [36mINFO:[0m Creating express and socket.io instance
+uptime-kuma-1  | [36m2026-12-20T15:47:35Z[0m [[32mSERVER[0m] [36mINFO:[0m Server Type: HTTP
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSERVER[0m] [36mINFO:[0m Data Dir: ./data/
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSETUP-DATABASE[0m] [36mINFO:[0m db-config.json is not found or invalid: ENOENT: no such file or directory, open 'data/db-config.json'
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSETUP-DATABASE[0m] [36mINFO:[0m Starting Setup Database
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSETUP-DATABASE[0m] [36mINFO:[0m Listening on:
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSETUP-DATABASE[0m] [36mINFO:[0m -  http://localhost:3001
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSETUP-DATABASE[0m] [36mINFO:[0m -  http://0.0.0.0:3001
+uptime-kuma-1  | [36m2026-12-20T15:47:36Z[0m [[32mSETUP-DATABASE[0m] [36mINFO:[0m Waiting for user action...
+APPLY_EXIT=4
+WSL control end: 2026-12-20T09:48:18-06:00

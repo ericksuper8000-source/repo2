@@ -2,7 +2,13 @@
 
 > **Phase:** Phase 14 — Observability (route v2)
 > **Estimated duration:** 4–5 sessions
-> **Status:** ⬜ Pending
+> **Status:** 🔄 In progress — Sessions 1–2 (Uptime Kuma + public status page;
+> metrics stack + Grafana dashboards) done 2026-12-20 on the owned server;
+> Sessions 3–4 (alerts/Telegram drill, logs & close) pending. Evidence:
+> `screenshots/stage-14/session-1/00-pre-state.txt` … `05-public-status.txt` and
+> `screenshots/stage-14/session-2/01-metrics-stack.txt` … `03-panels-validation.txt`
+> (server IP redacted; status host = `status.repo2.<server-ip>.sslip.io`).
+> Configs: [`monitoring/README.md`](../../monitoring/README.md).
 > **Prerequisites:** Stage 13 complete (HTTPS + `/health` public). ADR-0011.
 
 ---
@@ -35,14 +41,60 @@ alert that reaches the student's phone** — all self-hosted and free.
 
 ### Session 1 — Uptime
 
-- [ ] Uptime Kuma container: checks `/health` every 60 s; public status page
-- [ ] (Optional) status page linked from the README as live demo evidence
+- [x] Uptime Kuma container: checks `/health` every 60 s; public status page —
+      service `uptime-kuma` (image pinned `louislam/uptime-kuma:2.5.13`, multi-arch
+      amd64/arm64 verified on Docker Hub) added to server + repo Compose with
+      `json-file` limits `10m`×`3` and named volume `uptime_kuma_data`; bound
+      **loopback only** on the server (`127.0.0.1:8002:3001`). Provisioned headlessly
+      (no browser): SQLite via `POST /setup-database`, first admin via socket
+      `setup` (password dual-stored in server/workstation `.env`, never printed;
+      temporary `/tmp` Python libs removed after), monitor #1
+      `Repo2 — /health (public HTTPS)` interval **60 s**, first heartbeat **UP**
+      (476 ms). Public face: new Caddy site `status.repo2.<server-ip>.sslip.io`
+      (existing production Caddy, backup `Caddyfile.bak-20261220-stage14s1`,
+      `validate` + graceful reload) → `repo2-uptime-kuma-1:3001`; status page slug
+      `repo2` (title *Repo2 — Deploy Journal*, group `Services` = monitor 1) with
+      its own Let's Encrypt cert (verify 0). Verified externally from the
+      workstation: page 200 + heartbeat API `status=1`.
+- [ ] (Optional) status page linked from the README as live demo evidence —
+      deferred: the sslip URL embeds the server IP, which this repo keeps redacted;
+      link it when a clean domain (Phase 15 curation) exists.
 
 ### Session 2 — Metrics & dashboards
 
-- [ ] cAdvisor (container metrics) + Prometheus (scrape) + Alertmanager
-- [ ] Grafana dashboards: node + containers (CPU/RAM/disk/restarts)
-- [ ] Configs versioned in `monitoring/` (compose + prometheus.yml + dashboards)
+- [x] cAdvisor (container metrics) + Prometheus (scrape) + Alertmanager — **plus
+      node-exporter** for the node-level dashboard (CPU/RAM/disk/load). Images pinned:
+      `gcr.io/cadvisor/cadvisor:v0.55.1`, `prom/node-exporter:v1.13.1`,
+      `prom/prometheus:v3.17.0`, `prom/alertmanager:v0.35.1` (amd64+arm64 verified on
+      their registries). Added to `/opt/repo2` compose (backup
+      `docker-compose.yml.bak-20261220-stage14s2`, `config -q` valid) and to the repo
+      compose; loopback-only host ports 9090/9093/3000; named volumes
+      `prometheus_data`, `alertmanager_data`, `grafana_data`; Prometheus retention
+      **7 d / 512 MB**, scrape every **15 s**, `--web.enable-lifecycle`; Alertmanager
+      running with a catch-all receiver (Telegram added in Session 3); log limits
+      `10m`×`3`; memory limits tuned for the 4 GB VPS (cadvisor 384m, node-exporter
+      64m, prometheus 512m, alertmanager 128m, grafana 768m). **Verified:** 4/4
+      Prometheus targets `up` (prometheus, cadvisor, node, alertmanager); 13 real
+      containers seen (8 repo2 + 5 caja-chica-bot); `alerts.yml` is a valid empty rule
+      file (rules arrive in Session 3).
+- [x] Grafana dashboards: node + containers (CPU/RAM/disk/restarts) — Grafana
+      `13.3.3` with provisioned datasource `prometheus` (uid `prometheus`) and two
+      versioned dashboards: **`Repo2 — Node overview`** (CPU busy %, memory used %,
+      root disk used %, load average 1/5/15 m, node uptime, memory total vs used,
+      root disk free) and **`Repo2 — Containers overview`** (CPU cores per container,
+      memory working set per container, container starts in last 24 h = restart
+      signal via `changes(container_start_time_seconds[24h])`, container uptime,
+      running containers). All **15/15** panel queries validated as returning data
+      through Grafana's datasource proxy; admin password (`admin`) in server +
+      workstation gitignored `.env`, never printed; sign-up/analytics/update checks
+      disabled.
+- [x] Configs versioned in `monitoring/` — `prometheus/prometheus.yml`,
+      `prometheus/alerts.yml`, `alertmanager/alertmanager.yml`,
+      `grafana/provisioning/{datasources,dashboards}/*.yml`,
+      `grafana/dashboards/{node-overview,containers-overview}.json`, plus
+      `monitoring/README.md` (the compose service definitions live in the root
+      `docker-compose.yml` — single Compose stack per ADR-0011). Copied to
+      `/opt/repo2/monitoring/` on the server (owned by `deploy`).
 
 ### Session 3 — Alerts
 
@@ -98,8 +150,10 @@ alert that reaches the student's phone** — all self-hosted and free.
 
 ### Evidence
 
-- [ ] Uptime Kuma status page (public URL)
-- [ ] Grafana dashboards (screenshots)
+- [x] Uptime Kuma status page (public URL `status.repo2.<server-ip>.sslip.io/status/repo2`;
+      evidence `screenshots/stage-14/session-1/05-public-status.txt` + heartbeat API)
+- [x] Grafana dashboards provisioned + verified via API (Session 2, 2026-12-20);
+      visual screenshots via SSH tunnel / alert screenshots pending Session 4
 - [ ] Alert drill: phone screenshot + timeline
 - [ ] Session log + execution plan updated; memory folder synced
 

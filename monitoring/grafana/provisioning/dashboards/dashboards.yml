@@ -1,0 +1,14 @@
+apiVersion: 1
+
+# Dashboards are provisioned from JSON files (versioned in monitoring/grafana/dashboards).
+providers:
+  - name: repo2
+    orgId: 1
+    folder: Repo2
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

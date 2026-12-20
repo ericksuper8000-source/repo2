@@ -1,0 +1,16 @@
+===== STAGE 14 S1 provisioning admin+monitor+status page =====
+WSL control start: 2026-12-20T09:53:56-06:00
+monitor target host found: True
+login not possible yet, calling setup: UptimeKumaException
+setup msg: successAdded
+login after setup=ok
+monitor added id= 1 msg= successAdded
+waiting for first heartbeat...
+heartbeat status=MonitorStatus.UP ping=476 time=2026-12-20 15:54:04.594
+status page slugs before: []
+add_status_page msg: successAdded
+save_status_page msg: None
+status page title= Repo2 — Deploy Journal groups= [('Services', [1])]
+PROVISION_OK monitor_id= 1
+PROVISION_EXIT=0
+WSL control end: 2026-12-20T09:54:06-06:00

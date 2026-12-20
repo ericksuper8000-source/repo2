@@ -1,0 +1,44 @@
+===== STAGE 14 S1 provisioning setup-db + introspect =====
+WSL control start: 2026-12-20T09:52:53-06:00
+--- setup-database-info (before) ---
+{"runningSetup":false,"needSetup":true,"isEnabledEmbeddedMariaDB":true,"isEnabledMariaDBSocket":false}
+needSetup=true
+--- POST /setup-database sqlite ---
+{"ok":true}
+HTTP:200
+
+--- poll needSetup=false ---
+cattempt 1: 
+url: (56) Recv failure: Connection reset by peer
+attempt 2: {"runningSetup":false,"needSetup":false}
+--- root after setup (expect redirect to /setup or dashboard login flow, not setup-database) ---
+HTTP/1.1 302 Found
+X-Frame-Options: SAMEORIGIN
+Location: /dashboard
+Vary: Accept
+Content-Type: text/plain; charset=utf-8
+Content-Length: 32
+Date: Sun, 20 Dec 2026 15:53:02 GMT
+Connection: keep-alive
+--- venv + uptime-kuma-api2 (as deploy, /tmp only) ---
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.14-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /tmp/kuma-venv/bin/python3
+
+runuser: failed to execute /tmp/kuma-venv/bin/pip: No such file or directory
+runuser: failed to execute /tmp/kuma-venv/bin/pip: No such file or directory
+runuser: failed to execute /tmp/kuma-venv/bin/pip: No such file or directory
+--- introspect ---
+Traceback (most recent call last):
+  File "/tmp/kuma_introspect.py", line 1, in <module>
+    from uptime_kuma_api import UptimeKumaApi, MonitorType, MonitorBuilder
+ModuleNotFoundError: No module named 'uptime_kuma_api'
+SETUP_EXIT=1
+WSL control end: 2026-12-20T09:53:02-06:00
