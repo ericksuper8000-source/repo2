@@ -55,7 +55,7 @@ the **product-first principle** (ADR-0016). The route:
   Terraform v1.17.2 verified, `infra/` adopts the server (`import` ID 165029892, `plan`
   = `No changes`, Read-only API token in gitignored `.env`, `prevent_destroy`; write
   rejected 403). Repo2 isolated stack deployed in `/opt/repo2` (project `repo2`,
-  `127.0.0.1:8001`, image `d1f25e3f`, journal ids 1–15, production untouched). Stage 11
+  `127.0.0.1:8001`, image `b5277e0c`, journal ids 1–18, production untouched). Stage 11
   Session 1 ✅ read-only Linux baseline 2026-12-19 (evidence
   `screenshots/stage-11/session-1/01-linux-baseline.txt`). Stage 11 Session 2 ✅ safe
   hardening applied with Ansible 2026-12-19 (`ansible/site.yml`, idempotent `changed=0`):

@@ -79,6 +79,52 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Stage 15 Session 1 COMPLETE: README v2 portfolio, MIT LICENSE, CHANGELOG, v1.2.0 tag + GitHub Releases, repo renamed `ci-cd-pipeline-labs`
+
+**Phase / Stage:** Phase 15 — Portfolio & Interview Packaging · Stage 15 Session 1 —
+**done**. Executed by the AI agent at the student's explicit request ("quiero que
+hagas todo esto"). **Student decision recorded:** publish the real live-demo URLs in
+the public README (server IP now public there; the rest of the repo docs keep
+`<server-ip>`).
+
+- **README v2 (English, portfolio front page):** one-liner; badges (CI Pipeline master
+  workflow, latest release, MIT license); **mermaid architecture diagram** (pipeline →
+  3 registries → VPS: Caddy/TLS, app, PostgreSQL, observability, backups/off-site,
+  email alerts); stack table; **quickstart** (clone, `.env`, local placeholder for
+  `monitoring/alertmanager/smtp_password`, `docker compose up -d --build`,
+  `curl /health`, timeline + `/docs`, observability UIs; venv + `pytest -q`;
+  PostgreSQL tests in CI); "ship a change" walkthrough; operations table linking the
+  four runbooks + monitoring README; **live demo section with real URLs**
+  (`https://repo2.167.233.75.207.sslip.io/`, `/docs`, `/health`, status page
+  `https://status.repo2.167.233.75.207.sslip.io/status/repo2`); repository layout;
+  docs links; status; license.
+- **`LICENSE`** MIT (© 2026 Erick Perez); **`CHANGELOG.md`** (Keep a Changelog +
+  SemVer): v1.0.0, v1.0.1, v1.1.0, v1.2.0 (2026-12-20: CD over SSH + rollback,
+  hardening, observability + alerts, portfolio).
+- **`nuevo.py` removed** (`git rm`), **GitHub repo renamed** `proyecto1` →
+  **`ci-cd-pipeline-labs`** via API (redirects preserved); `git remote` URL updated
+  and `docs/environment.md`/`AGENTS.md` references updated. GitLab mirror
+  name/visibility decision stays for Session 2 (ADR-0014).
+- **Commit `b5277e0`** pushed to `github` (new URL) + `gitlab` develop; local gates
+  before commit: pytest 45 passed/5 skipped, flake8/black/ruff/mypy clean. CI run
+  **50663935754 = success** → deploy journal **id 17** (`IMAGE_TAG=b5277e0c`);
+  `master` fast-forwarded `f76f624→b5277e0` on both remotes.
+- **Tag + releases:** annotated tag **`v1.2.0`** on `b5277e0` pushed to both remotes;
+  tag run **50664638522 = success** incl. **`smoke-test`** (`latest` republished to 3
+  registries) → deploy journal **id 18** (same SHA). **GitHub Releases created** for
+  **v1.0.0, v1.0.1, v1.1.0, v1.2.0** (v1.2.0 marked latest) — `ericksuper8000-source/
+  ci-cd-pipeline-labs/releases`.
+- **Docs updated locally:** README (v2), LICENSE, CHANGELOG, stage-15 (Session 1
+  ticked), execution-plan (Phase 15 current, Session 1 complete, next Session 2),
+  environment (repo name/URL, latest image/journal), AGENTS, stages/README, this
+  entry; memory folder synced.
+- **Next:** Stage 15 Session 2 — curation (ADR-0014): move internal AI docs
+  (`AGENTS.md`, `session-log.md`, `mentor-constitution.md`, session instructions,
+  internal delivery-story notes) out of the public repo; resolve the GitLab
+  public/private decision; gitleaks-clean evidence.
+
+---
+
 ## 2026-12-20 — Pushed: develop `d1f25e3` to both remotes, CI/CD run 50660905233 green (deploy journal id 15), promoted to `master`
 
 **Phase / Stage:** publication of the Phase 13 off-site close (automated backup pull

@@ -35,25 +35,38 @@ stages — it tells you exactly where the project is and what to do next.
   are unchanged; the Compose production path stays in charge until Phase 16
   drills earn promotion. HA honesty: ≥2 real nodes required for inter-server
   HA claims; single-node Hetzner = Minikube simulation, labelled as such.
-- **Current phase:** **Phase 15 — Portfolio & Interview packaging** (next; route v2.2).
+- **Current phase:** **Phase 15 — Portfolio & Interview packaging** (current, in
+  progress — **Session 1 complete 2026-12-20**; Sessions 2–3 pending; route v2.2).
   **Phases 0–14 COMPLETE (operational scope, 2026-12-20)** — including the automated
   off-site backup pull to the workstation (E:). Stage:
   `docs/stages/stage-15-portfolio-packaging.md`.
-- **Current stage / task:** **Phase 14 CLOSED — Stage 14 Session 4 COMPLETE
-  (2026-12-20):** log strategy documented in `docs/runbook-logs.md` (where to look for
-  what per symptom incl. shared Caddy + backup log; rotation `json-file` 10m×3;
-  retention; etiquette; **Loki consciously deferred** as stretch goal); 4 real
-  portfolio screenshots captured with headless Chrome over an SSH tunnel
-  (`screenshots/stage-14/session-4/01-grafana-node-overview.png`,
+- **Current stage / task:** **Stage 15 Session 1 — README v2 & repository polish
+  COMPLETE (2026-12-20):** README v2 portfolio front page (one-liner, CI/release/
+  license badges, mermaid architecture diagram, stack table, quickstart, ship-a-change
+  walkthrough, operations table, real live-demo + status-page URLs published by
+  student decision, repository layout, docs links); MIT `LICENSE` (© 2026 Erick
+  Perez); `CHANGELOG.md` (Keep a Changelog; v1.0.0 → v1.2.0); `nuevo.py` removed;
+  GitHub repo renamed `proyecto1` → **`ci-cd-pipeline-labs`** (redirects preserved;
+  remote + docs updated); annotated tag **`v1.2.0`** on `master` (`b5277e0`) pushed
+  to both remotes; **GitHub Releases created for v1.0.0, v1.0.1, v1.1.0, v1.2.0**
+  (v1.2.0 latest). Commits: `b5277e0` (develop → CI run 50663935754 success →
+  deploy journal **id 17**; promoted to master) + tag `v1.2.0` → tag run
+  **50664638522 success** incl. `smoke-test` + deploy journal **id 18**.
+  **Next:** Stage 15 Session 2 — curation (ADR-0014): move internal AI docs out of
+  the public repo (`AGENTS.md`, `session-log.md`, mentor-constitution, session
+  instructions, internal delivery-story notes), resolve the GitLab public/private
+  decision, gitleaks-clean evidence.
+  **Previous records — Stage 14 Session 4 — Phase 14 CLOSED (2026-12-20):**
+  `docs/runbook-logs.md` (log strategy per symptom incl. shared Caddy + backup log;
+  rotation `json-file` 10m×3; retention; etiquette; **Loki consciously deferred** as
+  stretch goal); 4 real portfolio screenshots captured with headless Chrome over an
+  SSH tunnel (`screenshots/stage-14/session-4/01-grafana-node-overview.png`,
   `02-grafana-containers-overview.png`, `03-status-page.png` — shows the drill dip,
   `04-prometheus-alert-rules.png`); restart-signal panel fixed (empty `stat` →
   `timeseries` `changes(container_start_time_seconds[24h])`, dashboard JSON updated
   in repo + copied to server); stage-14 report + Mentor Questions reference answers
   recorded; Phase 14 checklist fully ticked.
-  **Next:** Phase 15 — portfolio & interview packaging (Session 1: public README v2
-  with architecture diagram, LICENSE/CHANGELOG/releases, curation per ADR-0014,
-  evidence pack, walkthrough video, interview rehearsal).
-  **Previous records — Stage 14 Session 3 — alerts + drill COMPLETE
+  **Earlier records — Stage 14 Session 3 — alerts + drill COMPLETE
   (2026-12-20, channel adapted from Telegram to email by student decision):**
   Gmail SMTP receiver in `alertmanager.yml` (`smtp.gmail.com:587`, app password in
   server-only `monitoring/alertmanager/smtp_password` `deploy:nogroup` 640, read via
@@ -225,9 +238,14 @@ stages — it tells you exactly where the project is and what to do next.
     containers, Uptime Kuma status page, Prometheus alert rules) captured with headless
     Chrome over an SSH tunnel; restart-signal panel fixed (stat → timeseries);
     stage-14 report + Mentor Questions reference answers; Phase 14 checklist 100%.
-  - **Next single step:** Phase 15 Session 1 — portfolio & interview packaging
-    (public README v2 + architecture diagram, LICENSE/CHANGELOG/releases, curation
-    per ADR-0014, evidence pack).
+  - **Phase 15 Session 1 complete (2026-12-20):** README v2 (mermaid diagram,
+    quickstart, stack, operations, real live-demo + status-page URLs published by
+    student decision), MIT `LICENSE`, `CHANGELOG.md`, `nuevo.py` removed, GitHub repo
+    renamed `ci-cd-pipeline-labs`, annotated tag `v1.2.0` + GitHub Releases for
+    v1.0.0/v1.0.1/v1.1.0/v1.2.0 (latest); deploy journal ids 17–18.
+  - **Next single step:** Phase 15 Session 2 — curation (ADR-0014): move internal AI
+    docs out of the public repo, resolve GitLab public/private decision, gitleaks-clean
+    evidence.
   - **Deferred (student decision 2026-12-19):** the six Terraform comprehension answers —
     finish the project first, then review together.
   - **Stage 10 close-out still open:** Mentor Questions/report (comprehension, same
@@ -251,7 +269,16 @@ stages — it tells you exactly where the project is and what to do next.
   locally (`deploy` job in `ci.yml`, `deploy` owns `/opt/repo2`, deploy key + GitHub
   secrets, simulated deploy `0b62cf5b` journal id 4; pending push); pushed 0b62cf5
   (README status, CI run #178 green).
-- **Last completed item:** 2026-12-20 — **Stage 14 Session 4 → Phase 14 COMPLETE**:
+- **Last completed item:** 2026-12-20 — **Stage 15 Session 1 — README v2 & repo
+  polish**: README rewritten as a portfolio front page (one-liner, badges, mermaid
+  architecture diagram, stack table, quickstart incl. local placeholder for the
+  Alertmanager secret file, ship-a-change walkthrough, operations table, live demo +
+  status page URLs now public by student decision, layout, docs links); MIT `LICENSE`;
+  `CHANGELOG.md` (v1.0.0 → v1.2.0); `nuevo.py` removed; GitHub repo renamed
+  `ci-cd-pipeline-labs` (remote URL + docs updated); annotated tag `v1.2.0` on
+  `b5277e0`; GitHub Releases created for v1.0.0, v1.0.1, v1.1.0, v1.2.0 (latest);
+  CI runs 50663935754 (develop) + 50664638522 (tag, incl. smoke-test) green, deploy
+  journal ids 17–18. Previous same day — **Stage 14 Session 4 → Phase 14 COMPLETE**:
   `docs/runbook-logs.md` (log strategy per symptom, rotation/retention, safe commands,
   Loki deferred as stretch goal); portfolio screenshots
   `screenshots/stage-14/session-4/01-grafana-node-overview.png`,
@@ -259,7 +286,7 @@ stages — it tells you exactly where the project is and what to do next.
   `04-prometheus-alert-rules.png` captured with headless Chrome through an SSH tunnel;
   restart-signal panel fixed (stat→timeseries, repo + server dashboard JSON);
   stage-14 report + Mentor Questions reference answers; Phase 14 checklist 100%.
-  Previous same day — **Stage 14 Session 3 alerts + drill**
+  Earlier same day — **Stage 14 Session 3 alerts + drill**
   (email channel adapted from Telegram): Gmail SMTP receiver in Alertmanager
   (`smtp.gmail.com:587`, secret file `smtp_password` `deploy:nogroup` 640),
   4 Prometheus alert rules (`Repo2AppDown`, `Repo2DiskHigh`, `Repo2CpuHigh`,
@@ -737,8 +764,21 @@ stages — it tells you exactly where the project is and what to do next.
   (lint/test/security/docker/**deploy**) → CD auto-deploy `/opt/repo2`
   `IMAGE_TAG=d1f25e3f`, journal **id 15** (`github-actions`); 9 repo2 containers up,
   production healthy. `master` fast-forwarded `071f493→d1f25e3` on both remotes; six
-  refs verified at `d1f25e3`, parity empty. This traceability commit is pushed the
-  same way (its tag auto-deploys next, expected journal id 16).
+  refs verified at `d1f25e3`, parity empty. The traceability commit `f76f624` was pushed
+  the same way → run 50661654412 success → deploy journal **id 16** (`f76f624d`); all
+  six refs at `f76f624`.
+- **2026-12-20 — Stage 15 Session 1 (README v2 + repo polish; pushed, promoted, tagged,
+  released):** README rewritten as portfolio v2 (real live-demo + status-page URLs
+  published by student decision), MIT `LICENSE`, `CHANGELOG.md` (v1.0.0→v1.2.0),
+  `nuevo.py` removed, GitHub repo renamed `proyecto1` → **`ci-cd-pipeline-labs`**
+  (redirects preserved; remote URL + docs updated). Commit `b5277e0` (6 files) pushed
+  to `github` (new URL) + `gitlab` develop → run **50663935754 success** → deploy
+  journal **id 17** (`IMAGE_TAG=b5277e0c`); `master` fast-forwarded `f76f624→b5277e0`
+  on both remotes. Annotated tag **`v1.2.0`** pushed to both remotes → tag run
+  **50664638522 success** (incl. `smoke-test`; `latest` republished) → deploy journal
+  **id 18** (same SHA). GitHub Releases created for **v1.0.0, v1.0.1, v1.1.0, v1.2.0**
+  (v1.2.0 = latest). This traceability commit is pushed the same way (expected
+  journal id 19).
 
 ---
 
@@ -1294,12 +1334,19 @@ understand in 5 minutes — and that the student can defend.
 
 **Stage document:** [`docs/stages/stage-15-portfolio-packaging.md`](docs/stages/stage-15-portfolio-packaging.md)
 
-- [ ] **Public README v2:** one-liner, mermaid architecture diagram, stack, quickstart,
-      operations (deploy/rollback/backup/monitoring), demo link, CI badges
-- [ ] `LICENSE` (MIT), `CHANGELOG.md`, git tags + GitHub Releases (semantic versions)
-- [ ] **Curation (ADR-0014):** move internal AI docs out of the public repo; remove
-      `nuevo.py`; rename repo to `ci-cd-pipeline-labs`; resolve the GitLab public/private
-      decision
+- [x] **Public README v2:** one-liner, mermaid architecture diagram, stack, quickstart,
+      operations (deploy/rollback/backup/monitoring), demo link, CI badges — Session 1,
+      2026-12-20: badges (CI master, release, license), quickstart with local
+      placeholder for the Alertmanager secret file, real demo + status page URLs
+      published by student decision, repository layout, docs links
+- [x] `LICENSE` (MIT), `CHANGELOG.md`, git tags + GitHub Releases (semantic versions) —
+      Session 1: MIT (© 2026 Erick Perez), Keep a Changelog v1.0.0→v1.2.0, annotated
+      tag `v1.2.0` on master (`b5277e0`) + GitHub Releases for v1.0.0, v1.0.1, v1.1.0,
+      v1.2.0 (latest); tag run 50664638522 green incl. smoke-test
+- [ ] **Curation (ADR-0014):** move internal AI docs out of the public repo; resolve
+      the GitLab public/private decision — **partly done in Session 1:** `nuevo.py`
+      removed, repo renamed `ci-cd-pipeline-labs` (redirects preserved); remaining for
+      Session 2
 - [ ] Real evidence: screenshots/GIF/video (pipeline green, registries, `terraform
       plan`, HTTPS, dashboards, alert received, restore drill)
 - [ ] Final architecture diagram + 5-minute walkthrough video
@@ -1308,7 +1355,9 @@ understand in 5 minutes — and that the student can defend.
       into the final portfolio update there — not done inside this phase
 - [ ] Final portfolio review with the mentor (rival pass)
 
-**Status:** ⬜ Pending
+**Status:** 🔄 In progress — **Session 1 complete 2026-12-20** (README v2, MIT
+LICENSE, CHANGELOG, tags + GitHub Releases v1.0.0–v1.2.0, `nuevo.py` removed, repo
+renamed `ci-cd-pipeline-labs`). Next: Session 2 — curation (ADR-0014).
 
 ---
 

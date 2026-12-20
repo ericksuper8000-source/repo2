@@ -2,7 +2,11 @@
 
 > **Phase:** Phase 15 — Portfolio (route v2.2)
 > **Estimated duration:** 2–3 sessions
-> **Status:** ⬜ Pending
+> **Status:** 🔄 In progress — **Session 1 (README v2 & repository polish) complete
+> 2026-12-20**; Sessions 2–3 (curation; evidence/video/rehearsal) pending.
+> Repo renamed to `ci-cd-pipeline-labs`; release **v1.2.0** published with GitHub
+> Releases for all four tags. Evidence: GitHub Releases page, tagged commit
+> `b5277e0`, CI runs 50663935754 (develop) + 50664638522 (tag v1.2.0).
 > **Prerequisites:** Stages 09–14 complete. ADR-0014 (public curation).
 > The Kubernetes/GitOps lab (ADR-0019) is **Phase 16**, after this portfolio v1;
 > its evidence folds into a final portfolio update there.
@@ -35,15 +39,34 @@ of their attention before they decide whether to invite you to a technical inter
 
 ## Checklist
 
-### Session 1 — Public README v2 & repository polish
+### Session 1 — Public README v2 & repository polish (2026-12-20, COMPLETE)
 
-- [ ] README v2: one-liner, mermaid architecture diagram, stack table, quickstart
-      (run tests → build → deploy), operations (deploy/rollback/backup/monitoring),
-      live demo link, CI badges
-- [ ] `LICENSE` (MIT) + `CHANGELOG.md`
-- [ ] Git tags (`v0.1.0` …) + GitHub Releases for each tag
-- [ ] Remove `nuevo.py`; rename the repo to `ci-cd-pipeline-labs` (free, redirects
-      preserved)
+- [x] README v2 — rewritten in English as a portfolio front page: one-liner; CI
+      Pipeline badge (`ci.yml?branch=master`), Release badge and MIT licence badge;
+      **mermaid architecture diagram** (pipeline → 3 registries → VPS with Caddy/TLS,
+      app, PostgreSQL, observability, backups/off-site, email alerts); stack table;
+      **quickstart** (clone, `.env`, local placeholder for the Alertmanager secret
+      file, `docker compose up -d --build`, `curl /health`, timeline + `/docs`,
+      observability UIs; venv + `pytest -q`; PostgreSQL tests in CI); "ship a change"
+      pipeline walkthrough; **operations table** linking all four runbooks +
+      monitoring README; repository layout; documentation links; project status;
+      license. **Live demo links published with real URLs by student decision**
+      (app `https://repo2.<server-ip>.sslip.io/`, `/docs`, `/health`, public status
+      page `https://status.repo2.<server-ip>.sslip.io/status/repo2`).
+- [x] `LICENSE` (MIT, © 2026 Erick Perez) + `CHANGELOG.md` (Keep a Changelog +
+      SemVer): v1.0.0 (2026-12-18 Deploy Journal first release), v1.0.1 (CI/CD v2
+      hardening), v1.1.0 (multi-arch images), v1.2.0 (2026-12-20 production delivery:
+      CD over SSH + rollback, hardening, observability + alerts, portfolio).
+- [x] Git tags + **GitHub Releases for each tag** — annotated tags `v1.0.0`,
+      `v1.0.1`, `v1.1.0` already in both remotes; new annotated tag **`v1.2.0`** on
+      `master` (`b5277e0`) pushed to github + gitlab; GitHub Releases created for all
+      four (v1.2.0 = latest). Tag pipeline run **50664638522 = success** incl.
+      `smoke-test` (`latest` republished to 3 registries) → deploy journal id 18.
+- [x] Remove `nuevo.py`; rename repo to `ci-cd-pipeline-labs` — `nuevo.py` deleted in
+      `b5277e0`; GitHub repo renamed via API (`ericksuper8000-source/proyecto1` →
+      `ericksuper8000-source/ci-cd-pipeline-labs`, GitHub redirects preserved),
+      `git remote` URL + `docs/environment.md`/`AGENTS.md` updated; GitLab mirror
+      decision deferred to Session 2 per ADR-0014.
 
 ### Session 2 — Curation (ADR-0014)
 

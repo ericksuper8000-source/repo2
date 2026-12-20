@@ -17,7 +17,7 @@
 | 12 | [Deployment: immutable tag, CD, rollback](stage-12-deployment-cd-rollback.md) | 12 | ✅ Complete (core, 2026-12-20) — CD over SSH validated (runs #179/#180+; journal ids 5–7, 9–11); rollback drill 54.8 s (id 8); runbook `runbook-rollback.md` |
 | 13 | [Hardening: Nginx, HTTPS, backups](stage-13-hardening-https-backups.md) | 13 | ✅ Complete (operational scope, 2026-12-20) — HTTPS via shared Caddy + sslip.io/Let's Encrypt; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s; off-site copy automated (Scheduled Task → workstation E:, sha256-verified; cloud R2/Drive optional) |
 | 14 | [Observability & Alerting](stage-14-observability-alerting.md) | 14 | ✅ Complete (2026-12-20) — Sessions 1–4: Uptime Kuma + public status page; metrics stack + 2 Grafana dashboards; 4 alert rules + blackbox probe + email alerts (Telegram swapped by decision) + alert drill (+95 s firing email); `runbook-logs.md`; Loki deferred; screenshots |
-| 15 | [Portfolio & Interview Packaging](stage-15-portfolio-packaging.md) | 15 | 🔄 Current — next (README v2, curation, evidence pack, walkthrough, interview rehearsal) |
+| 15 | [Portfolio & Interview Packaging](stage-15-portfolio-packaging.md) | 15 | 🔄 In progress — Session 1 done 2026-12-20 (README v2, MIT LICENSE, CHANGELOG, tags + GitHub Releases v1.0.0–v1.2.0, `nuevo.py` removed, repo renamed `ci-cd-pipeline-labs`); Sessions 2–3 next (curation, evidence/video, rehearsal) |
 | 16 | [Kubernetes/GitOps Lab: Minikube → Hetzner k3s](stage-16-kubernetes-gitops-lab.md) | 16 | ⬜ Pending — post-core lab (ADR-0019) |
 
 > **Route v2.1 (2026-10-29):** product-first (ADR-0015/0016) — Stage 09 builds the
