@@ -79,6 +79,34 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Pushed: develop `d1f25e3` to both remotes, CI/CD run 50660905233 green (deploy journal id 15), promoted to `master`
+
+**Phase / Stage:** publication of the Phase 13 off-site close (automated backup pull
+to workstation E:, docs, reference answers), at the student's explicit request
+("sube el código a los repos, corre las pruebas y pásalo a master"). Branch
+discipline kept: committed on `develop` first; `master` advanced by fast-forward.
+
+- **Local gates before commit:** `pytest -q` → **45 passed, 5 skipped**; `flake8`,
+  `black --check`, `ruff check`, `mypy` → all clean; staged diff checked (no
+  `.env`/keys/smtp_password, no server IP, no SMTP secret). Remote freshness verified
+  (`git fetch` ×2: all refs at `071f493`, ancestor checks true).
+- **Commit `d1f25e3`** ("docs(stage-13): close off-site backup gap …", 10 files:
+  `scripts/pull-backup-offsite.sh`, `runbook-backups.md`, stage-13 report +
+  reference answers, ADR-0018 addendum, execution-plan, README, AGENTS, environment,
+  stages index, session-log) pushed to **`github` and `gitlab`** (`develop`).
+- **GitHub Actions run 50660905233 = success**: `lint`, `test`, `security`, `docker`,
+  **`deploy`** green (`smoke-test` skipped by design). CD auto-deployed image
+  `d1f25e3f` to `/opt/repo2` → journal **id 15** (`success`, `github-actions`); 9
+  repo2 containers up, local + public `/health` ok, production healthy.
+- **`master` promotion:** `git push <remote> develop:master` fast-forward
+  (`071f493→d1f25e3`) on **both** remotes; local `master` updated; six refs verified
+  at `d1f25e3`, content parity diffs empty.
+- This traceability commit (current image/journal references updated: `d1f25e3f`,
+  journal ids 1–15) is pushed the same way (`develop` + `master`, both remotes); its
+  own push auto-deploys its tag next (expected journal id 16).
+
+---
+
 ## 2026-12-20 — Phase 13 pending CLOSED: automated off-site backup pull to workstation E: (Scheduled Task) — no accounts, no C: storage
 
 **Phase / Stage:** Phase 13 — Hardening · off-site backup follow-up (student asked

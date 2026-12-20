@@ -729,6 +729,16 @@ stages — it tells you exactly where the project is and what to do next.
   `RCLONE_REMOTE` hook. Docs updated (runbook-backups, stage-13 report + reference
   answers, ADR-0018 addendum, README/AGENTS/environment/stages index, session-log);
   memory synced. Local `develop`, NOT pushed.
+- **2026-12-20 — pushed + promoted (student-authorized):** commit `d1f25e3` (Phase 13
+  off-site close: `scripts/pull-backup-offsite.sh`, runbook-backups, stage-13 report,
+  ADR-0018 addendum, docs; 10 files) pushed to `github` + `gitlab` (`develop`); local
+  gates green before commit (pytest 45 passed/5 skipped; flake8/black/ruff/mypy
+  clean); staged diff free of secrets/IPs. GitHub Actions run **50660905233 success**
+  (lint/test/security/docker/**deploy**) → CD auto-deploy `/opt/repo2`
+  `IMAGE_TAG=d1f25e3f`, journal **id 15** (`github-actions`); 9 repo2 containers up,
+  production healthy. `master` fast-forwarded `071f493→d1f25e3` on both remotes; six
+  refs verified at `d1f25e3`, parity empty. This traceability commit is pushed the
+  same way (its tag auto-deploys next, expected journal id 16).
 
 ---
 

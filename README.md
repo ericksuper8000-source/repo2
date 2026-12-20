@@ -25,10 +25,10 @@ Phase 15 Portfolio next, Phase 16 pending
   `scripts/pull-backup-offsite.sh`; cloud R2/Drive optional via the ready
   `RCLONE_REMOTE` hook — `docs/runbook-backups.md`).
 - **Running now (Repo2, `/opt/repo2`, Compose project `repo2`):**
-  - app `erickdev8/mi-app:071f493a` (latest automatic CD deploy, journal id 14) +
+  - app `erickdev8/mi-app:d1f25e3f` (latest automatic CD deploy, journal id 15) +
     `postgres:16`; bound `127.0.0.1:8001` on the host (SSH tunnel) and public over
     **HTTPS** at `repo2.<server-ip>.sslip.io` via the shared Caddy; journal entries
-    id 1–14 (id 8 = rollback drill); production `caja-chica-bot` untouched.
+    id 1–15 (id 8 = rollback drill); production `caja-chica-bot` untouched.
   - **Observability (Phase 14):** Uptime Kuma `2.5.13` on loopback `8002` — monitor of
     the public `/health` every 60 s, UP — with public status page
     `status.repo2.<server-ip>.sslip.io/status/repo2`; metrics stack
@@ -259,12 +259,12 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
    owned Hetzner server adopted in `infra/` (Terraform, `import`, clean `plan`, zero
    incremental cost) and hardened with `ansible/` (`deploy` user, 2 GB swap, SSH
    keys-only, fail2ban, UFW active, reboot window done); Repo2 runs isolated in
-   `/opt/repo2` (project `repo2`, image `071f493a`, `postgres:16`, healthy,
-   `127.0.0.1:8001` via SSH tunnel, journal ids 1–14) with production
+   `/opt/repo2` (project `repo2`, image `d1f25e3f`, `postgres:16`, healthy,
+   `127.0.0.1:8001` via SSH tunnel, journal ids 1–15) with production
    `caja-chica-bot` untouched. **Phase 12 core complete** — CD over SSH validated
    (`deploy` job in `ci.yml`, dedicated deploy key, GitHub secrets; pushes `e50f0e8`
    → id 5, `ad354e1` → id 6, `b5feecd` → id 7, `1de8efc` → id 9, `72f0454` → id 10,
-   `61bf503` → id 11, `36cac7e` → id 13, `071f493` → id 14; every push to `develop` auto-deploys) and **rollback drill practiced 2026-12-20**
+   `61bf503` → id 11, `36cac7e` → id 13, `071f493` → id 14, `d1f25e3` → id 15; every push to `develop` auto-deploys) and **rollback drill practiced 2026-12-20**
    (recovery 54.8 s, journal id 8; `docs/runbook-rollback.md`). **Phase 13 Sessions
    1–3 done 2026-12-20** — public HTTPS via the shared Caddy + free sslip.io hostname
    (Let's Encrypt verified); persistence proof by force-recreate, log limits
