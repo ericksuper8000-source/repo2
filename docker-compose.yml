@@ -5,6 +5,12 @@
 services:
   db:
     image: postgres:16
+    # Log rotation (Stage 13 Session 2): cap json-file logs so they cannot fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-deploy}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-deploy}
@@ -26,6 +32,11 @@ services:
     # IMAGE_TAG (e.g. e0374c6c) and running `docker compose pull app` first.
     image: erickdev8/mi-app:${IMAGE_TAG:-local}
     build: .
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-deploy}:${POSTGRES_PASSWORD:-deploy}@db:5432/${POSTGRES_DB:-deploy_journal}
       API_KEY: ${API_KEY:-change-me}

@@ -35,15 +35,41 @@ stages — it tells you exactly where the project is and what to do next.
   are unchanged; the Compose production path stays in charge until Phase 16
   drills earn promotion. HA honesty: ≥2 real nodes required for inter-server
   HA claims; single-node Hetzner = Minikube simulation, labelled as such.
-- **Current phase:** Phase 12 — **Deployment: immutable tag, CD over SSH, rollback**
-  (current — in progress). Stage: `docs/stages/stage-12-deployment-cd-rollback.md`
-  (Phase 10 operational and Phase 11 complete on operational scope, see below).
-- **Current stage / task:** **Stage 12 Session 1 — CD over SSH validated end-to-end
-  (2026-12-19)**: push `e50f0e8` → GitHub Actions run **#179** success (lint/test/security/
-  docker/**deploy**) → `/opt/repo2` `e50f0e8d`, journal **id 5**; then push `ad354e1`
-  (traceability docs) → run **#180** success incl. **`deploy`** → `/opt/repo2`
-  **`ad354e14`**, journal **id 6** (`deployed_by: github-actions`); production untouched.
-  **Next:** rollback drill + runbook (Session 3).
+- **Current phase:** Phase 13 — **Production Hardening: Nginx, HTTPS, persistence,
+  backups** (current, in progress). Phase 12 core is complete (see below). Stage:
+  `docs/stages/stage-13-hardening-https-backups.md`.
+- **Current stage / task:** **Stage 12 Session 3 — rollback drill + runbook COMPLETE
+  (2026-12-20)**: deliberately broken local tag `brokendrill1` (never pushed to a
+  registry) deployed as `deploy` in `/opt/repo2` → healthcheck failed after
+  **38.6 s** → rollback to previous tag `b5feecd5` → `/health` ok; **total recovery
+  54.8 s**; journal **id 8** (`rollback`, `deployed_by: rollback-drill`); runbook
+  `docs/runbook-rollback.md`; evidence `screenshots/stage-12/session-3/01-rollback-drill.txt`;
+  production `caja-chica-bot` untouched. Server now runs `b5feecd5` (journal id 7 =
+  its CD success auto-deploy from the 2026-12-19 push, verified live 2026-12-20).
+  **Phase 13 Session 1 complete (2026-12-20):** Repo2 is now public over HTTPS —
+  site block added to the existing production Caddy (host 80/443, backup +
+  `caddy validate` + graceful reload, no recreate), free sslip.io hostname
+  `repo2.<server-ip>.sslip.io` → `repo2-app-1:8000` over shared network
+  `repo2_default`, Let's Encrypt certificate (Caddy auto-renewal), HTTP→HTTPS 308;
+  verified server-side **and** externally (`ssl_verify_result=0`); production
+  healthy throughout. Evidence `screenshots/stage-13/session-1/01-reverse-proxy-https.txt`
+  (IP redacted). This also closes the last Phase 12 item (public `/health`).
+  **Phase 13 Session 2 complete (2026-12-20):** persistence proven by force-recreating
+  both Repo2 containers (journal intact, 8 deployments before/after, id 8 unchanged);
+  `json-file` log limits `10m`×`3` added to both Repo2 services (server compose
+  backed up + validated; repo compose updated; effective config verified by inspect);
+  server `.env` re-verified `deploy:deploy` 600, no tracked secret files, scopes +
+  rotation documented in `docs/runbook-secrets.md`. Production untouched/healthy.
+  Evidence `screenshots/stage-13/session-2/00-pre-state.txt` + `01-persistence-log-limits.txt`.
+  **Phase 13 Session 3 complete (2026-12-20, scheduled off-site pending account):**
+  nightly encrypted `pg_dump` cron as `deploy` (03:15, retention 7, AES-256/pbkdf2;
+  source `scripts/pg-backup.sh`, procedure `docs/runbook-backups.md`); first dump
+  verified (1,632 bytes, sha recorded); **restore drill 3.6 s** into a throwaway
+  PostgreSQL (8 deployments / 2 environments / id 8 verified, container removed);
+  today's dump copied off-server to the workstation (sha matched). Scheduled
+  rclone→R2/Drive remote still pending the student's account (`RCLONE_REMOTE` hook
+  ready; no rclone/accounts exist yet). Evidence `screenshots/stage-13/session-3/`.
+  **Next:** Phase 14 Session 1 — Uptime Kuma `/health` monitoring (ADR-0011).
 - **Where we are right now (2026-12-19 end of day):**
   - **Done:** Phases 0–9 complete. Phase 9 closed 2026-12-18 (Deploy Journal product,
     CI/CD v2, releases `v1.0.1`/`v1.1.0`, local demo deployment id 2).
@@ -98,8 +124,26 @@ stages — it tells you exactly where the project is and what to do next.
       `deploy` → `/opt/repo2` `ad354e14`, journal **id 6**; production healthy. Simulated
       run earlier: `0b62cf5b`, journal id 4. Every push to `develop` auto-deploys its own
       image tag.
-  - **Next single step:** Session 3 — rollback drill + runbook (deploy a deliberately
-    broken tag, watch the deploy job fail healthcheck and roll back, record recovery time).
+  - **Session 3 complete (2026-12-20):** rollback drill executed over SSH as `deploy`
+    (agent-run at the student's explicit request): broken local tag `brokendrill1`
+    → healthcheck failed at 38.6 s → rollback to `b5feecd5` → healthy; **recovery
+    54.8 s**, journal **id 8** (`rollback`); runbook `docs/runbook-rollback.md`;
+    evidence `screenshots/stage-12/session-3/01-rollback-drill.txt`. Reboot drill
+    not repeated (already proven Stage 11 on this shared host).
+  - **Phase 13 Session 1 complete (2026-12-20):** public HTTPS for Repo2 via the
+    existing production Caddy + sslip.io hostname (see Current Status); the pending
+    public `/health` check is now done over HTTPS.
+  - **Phase 13 Session 2 complete (2026-12-20):** force-recreate persistence proof
+    (8 deployments intact), log limits `json-file 10m×3` on both Repo2 services,
+    `.env` 600 re-verified, secrets scopes/rotation in `docs/runbook-secrets.md`.
+  - **Phase 13 Session 3 complete (2026-12-20, off-site scheduled remote pending
+    account):** nightly encrypted `pg_dump` cron 03:15 as `deploy` (retention 7,
+    `scripts/pg-backup.sh`, `docs/runbook-backups.md`); first dump verified;
+    restore drill into throwaway PostgreSQL in **3.6 s** (8 deployments, id 8
+    verified); today's dump copied off-server (sha matched). Pending: R2/Drive
+    scheduled remote needs the student's account (hook ready).
+  - **Next single step:** Phase 14 Session 1 — observability: Uptime Kuma checking
+    Repo2 `/health` every 60 s (ADR-0011), public status page if time permits.
   - **Deferred (student decision 2026-12-19):** the six Terraform comprehension answers —
     finish the project first, then review together.
   - **Stage 10 close-out still open:** Mentor Questions/report (comprehension, same
@@ -123,7 +167,30 @@ stages — it tells you exactly where the project is and what to do next.
   locally (`deploy` job in `ci.yml`, `deploy` owns `/opt/repo2`, deploy key + GitHub
   secrets, simulated deploy `0b62cf5b` journal id 4; pending push); pushed 0b62cf5
   (README status, CI run #178 green).
-- **Last completed item:** 2026-12-19 — **Stage 12 Session 1 — CD over SSH validated
+- **Last completed item:** 2026-12-20 — **Stage 13 Session 3 backups + restore drill**:
+  nightly encrypted `pg_dump` cron 03:15 as `deploy` (retention 7,
+  `scripts/pg-backup.sh`, `docs/runbook-backups.md`); first dump verified (1,632 B,
+  sha256 in evidence); restore drill into throwaway PostgreSQL in **3.6 s**
+  (8 deployments, id 8 verified, container removed); today's dump copied off-server
+  to the workstation (sha matched). Scheduled rclone→R2/Drive remote **pending
+  student account** (hook ready). Previous same day — **Stage 13 Session 2 persistence
+  + log limits +
+  secrets**: force-recreate of both Repo2 containers with journal intact (8→8
+  deployments, id 8 unchanged); `json-file` limits `10m`×`3` effective on `repo2-app-1`
+  + `repo2-db-1` (server compose backed up/validated, repo compose updated); `.env`
+  `deploy:deploy` 600 re-verified, no tracked secrets, runbook
+  `docs/runbook-secrets.md`; evidence `screenshots/stage-13/session-2/`; production
+  healthy. Previous same day — **Stage 13 Session 1 reverse proxy + HTTPS**:
+  Repo2 public at `https://repo2.<server-ip>.sslip.io` via the existing production
+  Caddy (site block, backup, validate + graceful reload), Let's Encrypt cert
+  (verify 0), HTTP→HTTPS 308, production healthy; evidence
+  `screenshots/stage-13/session-1/01-reverse-proxy-https.txt`. Previous same day —
+  **Stage 12 Session 3 rollback drill + runbook**:
+  broken local tag `brokendrill1` failed healthcheck (38.6 s), rolled back to
+  `b5feecd5`, **recovered in 54.8 s**, journal **id 8** (`rollback`,
+  `deployed_by: rollback-drill`); runbook `docs/runbook-rollback.md`; evidence
+  `screenshots/stage-12/session-3/01-rollback-drill.txt`; production untouched.
+  Previous 2026-12-19 — **Stage 12 Session 1 — CD over SSH validated
   end-to-end**: push `e50f0e8` → run **#179** success incl. **`deploy`** → `/opt/repo2`
   `IMAGE_TAG=e50f0e8d`, `repo2-app-1` healthy, journal **id 5** (`github-actions`); push
   `ad354e1` → run **#180** success incl. **`deploy`** → `/opt/repo2` `ad354e14`, healthy,
@@ -374,6 +441,73 @@ stages — it tells you exactly where the project is and what to do next.
   state at close: `develop` = `master` = `ad354e1` on `github` + `gitlab`. This
   end-of-day docs commit is pushed to `develop` + `master` the same way (and its own run
   auto-deploys its image tag too).
+- **2026-12-20 — Stage 12 Session 3 drill (server verified live; docs updated locally,
+  not committed/pushed — not requested):** server `/opt/repo2` runs `b5feecd5`
+  (journal id 7 = its CD success from the 2026-12-19 push, verified by read-only
+  `git fetch` + SSH on 2026-12-20; local `develop` = `master` = `b5feecd5` on both
+  remotes, content parity clean). Rollback drill: broken local tag `brokendrill1`
+  → healthcheck failed 38.6 s → rollback to `b5feecd5` → healthy in **54.8 s** total,
+  journal **id 8** (`rollback`); runbook `docs/runbook-rollback.md`; evidence
+  `screenshots/stage-12/session-3/01-rollback-drill.txt`; `.env` still
+  `deploy:deploy` 600; production healthy (7 containers). Docs updated locally only.
+- **2026-12-20 — Stage 13 Session 1 (server applied; docs local on `develop`, NOT pushed
+  per student instruction):** existing production Caddy (`caja-chica-bot-caddy-1`, host
+  80/443) gained the Repo2 site `repo2.<server-ip>.sslip.io → repo2-app-1:8000`
+  (Caddyfile backup `/opt/caja-chica-bot/Caddyfile.bak-20261220-stage13`, validate OK,
+  graceful reload, container not recreated, runtime network connect to `repo2_default`);
+  Let's Encrypt certificate obtained automatically, HTTP→HTTPS 308, public `/health`
+  ok verified server-side and externally; production `cajachicacr.com/health` healthy
+  before/after. Limitation documented in stage-13: network attachment is runtime-only
+  (re-run `docker network connect repo2_default caja-chica-bot-caddy-1` if the
+  production Caddy container is ever recreated).
+- **2026-12-20 end of day — Q&A + final verifications documented (local `develop` only,
+  NOT pushed per student instruction):** concept Q&A done (rollback = `deploy` job
+  logic/flow; proxy+HTTPS simple explanation; production-safety question answered with
+  live re-verification — prod healthy, 19 h uptimes, `Caddyfile` additive/backed-up/
+  validated/reloaded only, caveats recorded in stage-13); public URL access confirmed
+  externally (`https://repo2.<server-ip>.sslip.io/health` ok, `/` 200, cert valid).
+  Full record: session-log 2026-12-20 end-of-day entry. Memory folder
+  `E:\Datos\IA\CICD - Project` synced with `C:\Repo2` (46 files hash-compared, 0 drift).
+  Today's commits are **not** pushed — student must explicitly ask; note a future push
+  to `develop` will auto-deploy that commit's image tag via CD.
+- **2026-12-20 extended close (documentation only, no infra changes, nothing pushed):**
+  extended reverse-proxy Q&A documented in session-log (implicit 443 in `https://` URLs;
+  full path browser → DNS → host 443 → Caddy container → `repo2-app-1:8000`; shared
+  443/8000 explained via single host-socket owner + per-network namespaces and
+  SNI/Host routing — not caller/destination IP; certificates as public CA-signed
+  per-name identity docs with server-only private keys, selected by SNI; routing-logic
+  shape; scale to ~1.000 apps = one/few published proxy containers + private backends,
+  limits are resources/certs/operations/SPOF not route count; HA = replicated proxies
+  on other hosts behind LB/DNS + safe config deploys; image-vs-container replication:
+  only one container owns a given host's 443, parallel replicas live on other hosts).
+  Final verification at documentation time: public Repo2 `/health` ok + `/` 200 +
+  `ssl_verify_result=0`, production healthy, Caddy up 20 h. Next practical step:
+  Phase 13 Session 2 (completed below).
+- **2026-12-20 — Stage 13 Session 2 (server applied to Repo2 only; docs local on
+  `develop`, NOT pushed per student instruction):** server `/opt/repo2` compose backed
+  up (`docker-compose.yml.bak-20261220-stage13s2`), `json-file` log limits `10m`×`3`
+  inserted under both services (diff = +10 lines only), `docker compose config -q`
+  valid, both Repo2 containers force-recreated (required for the new log config and
+  serving as the persistence drill): stats **8 → 8** deployments, id 8 intact,
+  `docker inspect` confirms `max-size=10m max-file=3` on `repo2-app-1` + `repo2-db-1`;
+  public HTTPS + production `cajachicacr.com/health` healthy after. Repo
+  `docker-compose.yml` updated identically. Secrets: server `.env` re-verified
+  `deploy:deploy` 600, `git ls-files` shows no tracked secret files, scopes/rotation
+  documented in `docs/runbook-secrets.md` (incl. Ansible-exclusive vs CD-key warning).
+  Evidence `screenshots/stage-13/session-2/00-pre-state.txt` + `01-persistence-log-limits.txt`.
+- **2026-12-20 — Stage 13 Session 3 (server job installed; docs local on `develop`,
+  NOT pushed per student instruction):** nightly encrypted backup cron as `deploy`
+  (`15 3 * * *` → `/opt/repo2/backups/pg-backup.sh`, source `scripts/pg-backup.sh`):
+  `pg_dump | gzip | openssl AES-256-CBC/pbkdf2`, passphrase provisioned to server
+  `.env` (600) + workstation gitignored `.env` without ever printing it; retention
+  newest 7 in `backups/daily/` (600). First manual run OK (1,632 B,
+  sha256 `cb2e9c5d…`). **Restore drill:** throwaway `postgres:16` → decrypt/restore
+  exit 0 → deployments=8, environments=2, id8 `brokendrill1/rollback` → container
+  removed; **3.6 s** start→verified. Today's dump copied off-server to the
+  workstation memory `backups/` (sha256 matched). Scheduled rclone→R2/Drive remote
+  **pending student account** (no rclone/accounts existed; hook ready). Production
+  healthy before/after. Procedure: `docs/runbook-backups.md`; `.gitignore` now also
+  excludes `backups/`, `*.sql.gz*`, `*.dump`. Evidence `screenshots/stage-13/session-3/`.
 
 ---
 
@@ -811,17 +945,23 @@ post-deploy healthcheck, and a proven way back (ADR-0013).
 - [x] **Second auto-deploy (repeatability):** push `ad354e1` → run **#180** (ad354e14) =
       success incl. `deploy` → `/opt/repo2` `ad354e14`, journal **id 6**; every push to
       `develop` auto-deploys its own image tag
-- [ ] **Rollback runbook + one practiced drill:** redeploy the previous tag, verify
-      `/health`, record time to recover (Session 3)
+- [x] **Rollback runbook + one practiced drill:** broken tag `brokendrill1` →
+      healthcheck failed (38.6 s) → previous tag `b5feecd5` redeployed → `/health`
+      200; **recorded recovery time 54.8 s**, journal id 8 (`rollback`); runbook
+      `docs/runbook-rollback.md` (Session 3, 2026-12-20)
 - [x] Reboot drill: server restarts → app + db come back — done in Stage 11 close-out
       2026-12-19 (all 7 containers back/healthy; `screenshots/stage-11/session-2/02-ufw-and-reboot.txt`)
-- [ ] curl the public IP → `/health` responds (HTTPS arrives in Phase 13)
-- [ ] Evidence: deploy log, healthcheck output, rollback timings
+- [x] curl the public address → `/health` responds — done over HTTPS in Phase 13
+      Session 1 (2026-12-20): `https://repo2.<server-ip>.sslip.io/health` → ok
+- [x] Evidence: deploy log, healthcheck output, rollback timings
+      (`screenshots/stage-12/session-3/01-rollback-drill.txt`)
 - [x] Document + evidence + update state (2026-12-19, in progress)
 
-**Status:** 🔄 In progress — Session 1 CD over SSH **validated end-to-end (2026-12-19)**:
-run #179 → `e50f0e8d` (journal id 5); run #180 → `ad354e14` (journal id 6). Next: rollback
-drill + runbook (Session 3).
+**Status:** ✅ Core complete — Session 1 CD over SSH **validated end-to-end
+(2026-12-19)** (run #179 → `e50f0e8d` id 5; run #180 → `ad354e14` id 6; `b5feecd5`
+id 7) and **Session 3 rollback drill + runbook (2026-12-20)**: recovery **54.8 s**,
+journal id 8. Remaining: public-IP `/health` (arrives with HTTPS, Phase 13).
+Next: Phase 13.
 
 ---
 
@@ -834,20 +974,31 @@ drill + runbook (Session 3).
 
 **Stage document:** [`docs/stages/stage-13-hardening-https-backups.md`](docs/stages/stage-13-hardening-https-backups.md)
 
-- [ ] Nginx (or Caddy) reverse proxy: app bound to 127.0.0.1:8000; only 80/443 exposed
-- [ ] Domain: **free** hostname via DuckDNS / sslip.io / nip.io (zero-cost rule) +
-      Let's Encrypt certificate with auto-renewal; verify rating
-- [ ] Persistence: named volumes for PostgreSQL; container log rotation limits
-      (`json-file` max-size/max-file)
-- [ ] Secrets: `.env` chmod 600; document token scopes + rotation (ADR-0013)
-- [ ] Backups: daily `pg_dump` (container/cron) + off-site copy to a **free** target
-      (Cloudflare R2 free 10 GB / Google Drive 15 GB via rclone); **restore drill with
-      evidence**
+- [x] Reverse proxy: app bound to loopback (`127.0.0.1:8001` on the owned server);
+      only 80/443 exposed — existing production Caddy reused with a new site block
+      (`repo2.<server-ip>.sslip.io → repo2-app-1:8000` over shared network
+      `repo2_default`; backup + `caddy validate` + graceful reload, 2026-12-20)
+- [x] Domain: **free** hostname via sslip.io (zero-cost rule; IP kept out of repo) +
+      Let's Encrypt certificate with Caddy-managed auto-renewal; verified by
+      openssl (`Verify return code: 0`) and external curl — Session 1 complete;
+      evidence `screenshots/stage-13/session-1/01-reverse-proxy-https.txt`
+- [x] Persistence: named volume `repo2_postgres_data` proven by force-recreate
+      (8 deployments intact); log rotation limits `json-file` `10m`×`3` on both
+      Repo2 services (Session 2, 2026-12-20)
+- [x] Secrets: `.env` chmod 600 re-verified (`deploy:deploy`); token scopes +
+      rotation documented in `docs/runbook-secrets.md` (ADR-0013)
+- [x] Backups done in Session 3 (2026-12-20): daily encrypted `pg_dump` cron 03:15
+      with retention 7 + **restore drill (3.6 s, verified)**; manual off-server copy
+      done/sha-verified. **Pending sub-item:** scheduled off-site copy to a **free**
+      target (Cloudflare R2 free 10 GB / Google Drive 15 GB via rclone) — needs the
+      student's account; `RCLONE_REMOTE` hook ready in `scripts/pg-backup.sh`
 - [ ] Watchtower stays a local CD simulation only; production redeploys are
       pipeline-driven (ADR-0013)
 - [ ] Document + evidence + update state
 
-**Status:** ⬜ Pending
+**Status:** 🔄 In progress — Sessions 1–2 complete; Session 3 (backups + restore
+drill) complete 2026-12-20 **except** the scheduled off-site remote (pending student
+free-tier account; manual off-server copy proven). Next: Phase 14 (observability).
 
 ---
 

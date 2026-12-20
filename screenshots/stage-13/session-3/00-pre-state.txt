@@ -1,0 +1,21 @@
+=== prep 2026-12-20T15:25:11+00:00 host=ubuntu-4gb-fsn1-1 ===
+--- disk /opt ---
+/dev/sda1        38G   14G   23G  38% /
+--- cron service ---
+active
+--- deploy crontab (if any) ---
+no crontab for deploy
+(no crontab for deploy)
+--- rclone presence / remote NAMES only (no values) ---
+rclone binary absent on server
+root: no rclone.conf
+deploy: no rclone.conf
+--- existing backups dir? ---
+ls: cannot access '/opt/repo2/backups': No such file or directory
+(no backups dir yet)
+--- pg_dump available in db container? ---
+pg_dump (PostgreSQL) 16.16 (Debian 16.16-1.pgdg13+1)
+--- pre stats ---
+{"total_deployments":8,"success_rate":87.5,"last_deployment_at":"2026-12-20T14:28:36.288333","per_environment":[{"environment_id":1,"environment_name":"dev","total_deployments":0,"success_rate":0.0},{"environment_id":2,"environment_name":"prod","total_deployments":8,"success_rate":87.5}]}
+{"redis":"ok","celery":"ok","status":"healthy"}
+PREP_EXIT=0

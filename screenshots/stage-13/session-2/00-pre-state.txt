@@ -1,0 +1,65 @@
+=== prep 2026-12-20T15:21:55+00:00 host=ubuntu-4gb-fsn1-1 ===
+--- /opt/repo2/docker-compose.yml ---
+# Repo2 (Deploy Journal) — isolated deployment in /opt/repo2.
+# Owned Hetzner server. This project never touches /opt/caja-chica-bot nor ports 80/443.
+#
+#   Project: repo2        Network: repo2_default        Volume: repo2_postgres_data
+#   App binding: <server-ip>:8001 -> app:8000 (loopback only; private via SSH tunnel)
+#   DB: postgres:16 with no published port (reachable only on the internal network)
+#   Image: erickdev8/mi-app:<IMAGE_TAG> (immutable SHA tag pinned in .env)
+#   Secrets: /opt/repo2/.env (chmod 600, never committed)
+
+name: repo2
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER missing in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB missing in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Applied only on an empty volume (ADR-0018).
+      - ./schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    image: erickdev8/mi-app:${IMAGE_TAG:?IMAGE_TAG missing in .env}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      API_KEY: ${API_KEY:?API_KEY missing in .env}
+    ports:
+      - "<server-ip>:8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+--- .env stat ---
+/opt/repo2/.env owner=deploy:deploy mode=600
+--- volumes repo2 ---
+repo2_postgres_data local
+--- pre data snapshot ---
+{"total_deployments":8,"success_rate":87.5,"last_deployment_at":"2026-12-20T14:28:36.288333","per_environment":[{"environment_id":1,"environment_name":"dev","total_deployments":0,"success_rate":0.0},{"environment_id":2,"environment_name":"prod","total_deployments":8,"success_rate":87.5}]}
+{"id":8,"version":"brokendrill1","environment_id":2,"environment_name":"prod","status":"rollback","message":"Rollback drill 2026-12-20: broken tag brokendrill1 failed healthcheck; rolled back to b5feecd5 in 54.8s","deployed_by":"rollback-drill","created_at":"2026-12-20T14:28:36.288333"}
+--- disk ---
+/dev/sda1        38G   14G   23G  38% /
+--- python/yaml available? ---
+Python 3.14.4
+pyyaml OK
+--- current logging config repo2 containers (baseline) ---
+repo2-app-1: json-file max-size= max-file=
+repo2-db-1: json-file max-size= max-file=
+--- compose ps ---
+NAME          IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+repo2-app-1   erickdev8/mi-app:b5feecd5   "uvicorn app.main:ap…"   app       53 minutes ago   Up 53 minutes (healthy)   <server-ip>:8001->8000/tcp
+repo2-db-1    postgres:16                 "docker-entrypoint.s…"   db        22 hours ago     Up 20 hours (healthy)     5432/tcp
+PREP_EXIT=0

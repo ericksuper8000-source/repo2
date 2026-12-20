@@ -15,14 +15,25 @@
   (`infra/`, zero incremental cost) and hardened with Ansible (`ansible/`: `deploy` user,
   2 GB swap, SSH keys-only, fail2ban, UFW, reboot window done).
 - **Running now:** Repo2 (Deploy Journal) isolated in `/opt/repo2` on the owned Hetzner
-  server — Compose project `repo2`, image `ad354e14` (latest automatic CD deploy),
-  bound only to `127.0.0.1:8001` (private via SSH tunnel), journal entries id 1–6;
-  production `caja-chica-bot` untouched.
-- **Current — Phase 12: Deployment: immutable tag, CD over SSH, rollback** (in progress):
+  server — Compose project `repo2`, image `b5feecd5` (latest automatic CD deploy,
+  journal id 7), bound to `127.0.0.1:8001` on the host (SSH tunnel) and public over
+  HTTPS at `repo2.<server-ip>.sslip.io` via the shared Caddy (Phase 13 Session 1),
+  journal entries id 1–8 (id 8 = 2026-12-20 rollback drill); production `caja-chica-bot` untouched.
+- **Phase 12: Deployment: immutable tag, CD over SSH, rollback** (core complete):
   **CD over SSH validated end-to-end** (2026-12-19) — every push to `develop` runs the
   `deploy` job: run **#179** (`e50f0e8d`, journal id 5) and run **#180** (`ad354e14`,
-  journal id 6) updated `/opt/repo2` automatically; next: rollback drill + runbook
-  (Session 3).
+  journal id 6) updated `/opt/repo2` automatically; **rollback drill practiced
+  2026-12-20** — broken tag failed healthcheck, rollback to the previous tag,
+  **recovery in 54.8 s** (journal id 8), runbook in `docs/runbook-rollback.md`.
+- **Current — Phase 13: Production Hardening** (in progress): **Session 1 done
+  2026-12-20** — Repo2 public over HTTPS (`repo2.<server-ip>.sslip.io`, free sslip.io
+  hostname + Let's Encrypt via the existing production Caddy; verified end-to-end);
+  **Session 2 done 2026-12-20** (force-recreate persistence proof — journal intact;
+  `json-file` log limits `10m`×`3`; secrets scopes/rotation in
+  `docs/runbook-secrets.md`); **Session 3 done 2026-12-20** (nightly encrypted
+  `pg_dump` cron + retention 7, restore drill 3.6 s, off-server copy sha-verified;
+  scheduled R2/Drive remote pending the student's free account). Next: Phase 14
+  (observability & alerting).
 - **Then:** Phase 13 hardening (HTTPS, backups + restore), Phase 14 observability,
   Phase 15 portfolio, Phase 16 Kubernetes/GitOps lab (post-core lab).
 - **Deferred by student decision:** concept comprehension review — finish the project
@@ -171,8 +182,8 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 | 9 | Deploy Journal: product + FastAPI + PostgreSQL + CI/CD v2 | ✅ Complete |
 | 10 | VPS Provisioning with Terraform + cloud-init | ✅ Complete (operational, 2026-12-19) |
 | 11 | Linux Administration + Ansible | ✅ Complete (operational, 2026-12-19) |
-| 12 | Deployment: immutable tag, CD, rollback | 🔄 Current — Session 1 complete (automatic CD deploy via push works: runs #179 + #180 → `e50f0e8d`/`ad354e14`, journal ids 5–6); rollback drill next |
-| 13 | Hardening: Nginx, HTTPS, backups | ⬜ Pending |
+| 12 | Deployment: immutable tag, CD, rollback | ✅ Complete (core) — CD over SSH validated (runs #179/#180 + `b5feecd5`, journal ids 5–7); rollback drill 2026-12-20 (recovery 54.8 s, id 8); public-IP `/health` arrives with Phase 13 HTTPS |
+| 13 | Hardening: Nginx, HTTPS, backups | 🔄 Current — Sessions 1–3 complete 2026-12-20 (HTTPS; persistence/logs/secrets; nightly encrypted backups + restore drill 3.6 s); scheduled off-site remote pending a free account, then Phase 14 |
 | 14 | Observability & Alerting | ⬜ Pending |
 | 15 | Portfolio & Interview Packaging | ⬜ Pending |
 | 16 | Kubernetes/GitOps Lab (Minikube → Hetzner k3s) | ⬜ Pending (post-core) |
@@ -207,7 +218,7 @@ strategy is documented in [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr
 
 1. Read [`docs/execution-plan.md`](docs/execution-plan.md) → **Current Status** (**Phase 12 — Deployment: immutable tag, CD over SSH, rollback**, route v2.2).
 2. Read [`docs/stages/stage-12-deployment-cd-rollback.md`](docs/stages/stage-12-deployment-cd-rollback.md) and [`docs/adr/0009-iac-terraform-ansible.md`](docs/adr/0009-iac-terraform-ansible.md) / [`docs/adr/0005-zero-cost-cloud-strategy.md`](docs/adr/0005-zero-cost-cloud-strategy.md).
-3. **Current state (2026-12-19):** Phases 0–11 complete (operational) — Deploy Journal (FastAPI + PostgreSQL + timeline, 93,75 % coverage), CI/CD v2 (lint/test/security/docker, Trivy, gitleaks, Dependabot, pre-commit, smoke test), multi-arch images (`amd64` + `arm64`) in 3 registries (`v1.0.1`, `v1.1.0`, plus per-commit SHA tags); owned Hetzner server adopted in `infra/` (Terraform, `import`, clean `plan`, zero incremental cost) and hardened with `ansible/` (`deploy` user, 2 GB swap, SSH keys-only, fail2ban, UFW active, reboot window done); Repo2 runs isolated in `/opt/repo2` (project `repo2`, image `ad354e14`, `postgres:16`, healthy, `127.0.0.1:8001` only via private SSH tunnel, journal ids 1–6) with production `caja-chica-bot` untouched. **Phase 12 in progress — CD over SSH validated end-to-end** (`deploy` job in `ci.yml`, dedicated deploy key, GitHub secrets; run #179 → `e50f0e8d`, journal id 5; run #180 → `ad354e14`, journal id 6; every push to `develop` auto-deploys); next: rollback drill + runbook (Session 3).
+3. **Current state (2026-12-20):** Phases 0–11 complete (operational) — Deploy Journal (FastAPI + PostgreSQL + timeline, 93,75 % coverage), CI/CD v2 (lint/test/security/docker, Trivy, gitleaks, Dependabot, pre-commit, smoke test), multi-arch images (`amd64` + `arm64`) in 3 registries (`v1.0.1`, `v1.1.0`, plus per-commit SHA tags); owned Hetzner server adopted in `infra/` (Terraform, `import`, clean `plan`, zero incremental cost) and hardened with `ansible/` (`deploy` user, 2 GB swap, SSH keys-only, fail2ban, UFW active, reboot window done); Repo2 runs isolated in `/opt/repo2` (project `repo2`, image `b5feecd5`, `postgres:16`, healthy, `127.0.0.1:8001` only via private SSH tunnel, journal ids 1–8) with production `caja-chica-bot` untouched. **Phase 12 core complete — CD over SSH validated end-to-end** (`deploy` job in `ci.yml`, dedicated deploy key, GitHub secrets; run #179 → `e50f0e8d`, journal id 5; run #180 → `ad354e14`, journal id 6; `b5feecd5` id 7; every push to `develop` auto-deploys); **rollback drill practiced 2026-12-20** (broken local tag failed healthcheck → rollback to `b5feecd5` → recovered in 54.8 s, journal id 8; runbook `docs/runbook-rollback.md`); **Phase 13 Session 1 done 2026-12-20** (public HTTPS via the existing production Caddy + free sslip.io hostname, Let's Encrypt verified end-to-end); Phase 13 Session 2 done 2026-12-20 (persistence proof by force-recreate — journal intact at 8 entries; log limits `json-file` `10m`×`3` on both Repo2 services; secrets scopes/rotation in `docs/runbook-secrets.md`); Phase 13 Session 3 done 2026-12-20 (nightly encrypted `pg_dump` cron retention 7 + restore drill 3.6 s + off-server copy sha-verified; scheduled R2/Drive remote pending the student's free account — see `docs/runbook-backups.md`); next: Phase 14 observability.
 
 ---
 

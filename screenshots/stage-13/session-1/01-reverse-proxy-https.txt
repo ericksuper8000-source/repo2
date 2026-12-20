@@ -1,0 +1,63 @@
+===== STAGE 13 SESSION 1 - REVERSE PROXY + HTTPS (Repo2 via existing Caddy) =====
+WSL control start: 2026-12-20T08:34:58-06:00
+--- apply start: 2026-12-20T14:35:04+00:00 host=ubuntu-4gb-fsn1-1 ---
+HOST computed (redacted in evidence): repo2.<server-ip>.sslip.io
+--- pre checks ---
+prod health OK
+repo2 local health OK
+--- DNS check for repo2.<server-ip>.sslip.io ---
+<server-ip>  repo2.<server-ip>.sslip.io
+--- backup Caddyfile -> /opt/caja-chica-bot/Caddyfile.bak-20261220-stage13 ---
+-rw-r--r-- 1 root root 654 Oct  1 20:11 /opt/caja-chica-bot/Caddyfile.bak-20261220-stage13
+fb917224b9efee5347ed07767485002bee2887a91c974b8e2669f6037d635107  /opt/caja-chica-bot/Caddyfile
+fb917224b9efee5347ed07767485002bee2887a91c974b8e2669f6037d635107  /opt/caja-chica-bot/Caddyfile.bak-20261220-stage13
+[14:35:08.265] append Repo2 site block
+--- validate new Caddyfile ---
+{"level":"info","ts":1797777308.4534805,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"info","ts":1797777308.4566486,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1797777308.456686,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/Caddyfile","line":6}
+{"level":"info","ts":1797777308.45762,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x15033c3c2f00"}
+{"level":"info","ts":1797777308.457703,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1797777308.4577343,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+Valid configuration
+{"level":"info","ts":1797777308.458921,"logger":"http","msg":"servers shutting down with eternal grace period"}
+{"level":"info","ts":1797777308.4589999,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x15033c3c2f00"}
+validate OK
+[14:35:08.477] connect caddy container to repo2_default (runtime; if missing)
+caja-chica-bot_internal repo2_default 
+
+[14:35:08.626] reload caddy (graceful)
+{"level":"info","ts":1797777308.78831,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"info","ts":1797777308.7915752,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1797777308.7916,"msg":"Caddyfile input is not formatted; run 'caddy fmt --overwrite' to fix inconsistencies","adapter":"caddyfile","file":"/etc/caddy/Caddyfile","line":6}
+reload OK
+[14:35:08.822] wait for public HTTPS /health (cert issuance may take a while; max ~2 min)
+[14:35:09.496] attempt 1: not yet
+[14:35:14.706] attempt 2: not yet
+[14:35:20.542] attempt 3: HTTPS /health OK
+--- public HTTPS verification ---
+{"status":"ok","database":"ok"}
+https root status:
+200
+http redirect:
+HTTP/1.1 308 Permanent Redirect
+Connection: close
+Location: https://repo2.<server-ip>.sslip.io/health
+Server: Caddy
+Date: Sun, 20 Dec 2026 14:35:21 GMT
+--- certificate info (openssl) ---
+subject=CN=repo2.<server-ip>.sslip.io
+issuer=C=US, O=Let's Encrypt, CN=YE2
+SSL handshake has read 4882 bytes and written 1635 bytes
+Verify return code: 0 (ok)
+    Verify return code: 0 (ok)
+--- production still healthy ---
+{"redis":"ok","celery":"ok","status":"healthy"}
+{"status":"ok","database":"ok"}
+repo2-app-1 | Up 6 minutes (healthy)
+repo2-db-1 | Up 19 hours (healthy)
+caja-chica-bot-caddy-1 | Up 19 hours
+APPLY_OK HOST=repo2.<server-ip>.sslip.io BACKUP=/opt/caja-chica-bot/Caddyfile.bak-20261220-stage13
+--- apply end: 2026-12-20T14:35:24+00:00 ---
+APPLY_EXIT=0
+WSL control end: 2026-12-20T08:35:24-06:00

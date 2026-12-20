@@ -1,0 +1,50 @@
+===== STAGE 13 SESSION 3 - NIGHTLY ENCRYPTED BACKUP + RESTORE DRILL =====
+WSL control start: 2026-12-20T09:25:56-06:00
+--- apply start: 2026-12-20T15:26:05+00:00 host=ubuntu-4gb-fsn1-1 ---
+prod pre health OK
+repo2 pre health OK
+PRE_TOTAL_DEPLOYMENTS=8
+[15:26:08.895] create backups dirs + install script (as deploy, 700/600)
+total 16
+drwx------ 3 deploy deploy 4096 Dec 20 15:26 .
+drwxr-xr-x 3 deploy deploy 4096 Dec 20 15:26 ..
+-rw------- 1 deploy deploy    0 Dec 20 15:26 backup.log
+drwx------ 2 deploy deploy 4096 Dec 20 15:26 daily
+-rwx------ 1 deploy deploy 1775 Dec 20 15:26 pg-backup.sh
+[15:26:08.968] install daily cron 03:15 (as deploy, idempotent)
+15 3 * * * /opt/repo2/backups/pg-backup.sh >> /opt/repo2/backups/backup.log 2>&1
+[15:26:09.854] first manual run (as deploy)
+2026-12-20T15:26:09+00:00 OK file=deploy_journal-20261220-152609.sql.gz.enc bytes=1632 sha256=cb2e9c5d7db16226ca85335d39489b6d96841f8346e0fdf913e078c39ba5c08b
+LATEST_BACKUP=/opt/repo2/backups/daily/deploy_journal-20261220-152609.sql.gz.enc
+-rw------- 1 deploy deploy 1632 Dec 20 15:26 /opt/repo2/backups/daily/deploy_journal-20261220-152609.sql.gz.enc
+cb2e9c5d7db16226ca85335d39489b6d96841f8346e0fdf913e078c39ba5c08b  /opt/repo2/backups/daily/deploy_journal-20261220-152609.sql.gz.enc
+[15:26:09.634] RESTORE DRILL start (throwaway container, timed)
+0609385b1825b17609b75a5ef79521876a2ca1d602d56b5e92fc3a03c2f01ea1
+waiting pg_isready...
+[15:26:12.528] attempt 2: ready
+restore psql exit=0 lines=42
+--- drill verification queries ---
+deployments=8
+environments=2
+id8:8:brokendrill1:rollback
+RESTORE_DRILL_SECONDS=3.6 (throwaway start -> verified)
+[15:26:13.223] cleanup throwaway container
+repo2-restore-drill
+--- final verification ---
+{"status":"ok","database":"ok"}
+{"total_deployments":8,"success_rate":87.5,"last_deployment_at":"2026-12-20T14:28:36.288333","per_environment":[{"environment_id":1,"environment_name":"dev","total_deployments":0,"success_rate":0.0},{"environment_id":2,"environment_name":"prod","total_deployments":8,"success_rate":87.5}]}
+{"status":"ok","database":"ok"}
+{"redis":"ok","celery":"ok","status":"healthy"}
+15 3 * * * /opt/repo2/backups/pg-backup.sh >> /opt/repo2/backups/backup.log 2>&1
+total 4.0K
+-rw------- 1 deploy deploy 1.6K Dec 20 15:26 deploy_journal-20261220-152609.sql.gz.enc
+APPLY_OK PRE_TOTAL=8 DRILL_SECONDS=3.6 LATEST=deploy_journal-20261220-152609.sql.gz.enc
+--- apply end: 2026-12-20T15:26:17+00:00 ---
+APPLY_EXIT=0
+--- manual off-server copy of today's encrypted dump (scheduled rclone remote pending account) ---
+copying deploy_journal-20261220-152609.sql.gz.enc to workstation memory/backups/
+server_sha256=cb2e9c5d7db16226ca85335d39489b6d96841f8346e0fdf913e078c39ba5c08b
+local_sha256 =cb2e9c5d7db16226ca85335d39489b6d96841f8346e0fdf913e078c39ba5c08b
+OFFSERVER_COPY_MATCH=OK
+-rwxrwxrwx 1 xpc xpc 1632 Dec 20 09:26 /mnt/e/Datos/IA/CICD - Project/backups/deploy_journal-20261220-152609.sql.gz.enc
+WSL control end: 2026-12-20T09:26:25-06:00

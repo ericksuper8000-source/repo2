@@ -79,6 +79,361 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Stage 13 Session 3 COMPLETE (scheduled off-site pending): nightly encrypted pg_dump cron + retention, restore drill 3.6 s, off-server copy sha-verified
+
+**Phase / Stage:** Phase 13 — Production Hardening · Stage 13 Session 3 — **backups
+done except the scheduled off-site remote**. Executed over SSH by the AI agent at the
+student's explicit request ("hazlo"), **local `develop` only, nothing pushed**;
+documentation updated and memory synced the same day (per instruction).
+Evidence: `screenshots/stage-13/session-3/00-pre-state.txt` +
+`01-backup-restore-drill.txt` (server IP redacted). Procedure:
+[`docs/runbook-backups.md`](runbook-backups.md); job source: `scripts/pg-backup.sh`.
+
+- **Pre-state:** cron active, no `deploy` crontab yet; `pg_dump` 16.16 in `repo2-db-1`;
+  disk 38% used (23G free); stats = 8 deployments. **No rclone binary/config and no
+  R2/Drive account exists** on server or workstation (checked names/presence only).
+- **Encryption passphrase:** `BACKUP_PASSPHRASE` generated and stored in server
+  `/opt/repo2/.env` (still `deploy:deploy` 600) **and** the workstation gitignored
+  `C:\Repo2\.env`, without the value ever being printed (status-only checks).
+  This dual storage is what makes off-server restore possible if the server dies.
+- **Job installed:** `/opt/repo2/backups/` (700) + `daily/` (700) + `pg-backup.sh`
+  (700, installed from repo `scripts/pg-backup.sh`) + `backup.log` (600);
+  crontab (idempotent): `15 3 * * * …pg-backup.sh >> …/backup.log 2>&1`.
+  Chain: `pg_dump | gzip -9 | openssl enc -aes-256-cbc -pbkdf2 -salt` (passphrase via
+  env, never echoed) → atomic `mv` into place → **retention: newest 7 kept** →
+  optional `rclone copy` when `RCLONE_REMOTE` is set (currently empty).
+- **First manual run:** OK — `deploy_journal-20261220-152609.sql.gz.enc`, 1,632 bytes,
+  mode 600, sha256 `cb2e9c5d…` (full hash in evidence).
+- **Restore drill (timed, throwaway):** fresh `postgres:16` container
+  `repo2-restore-drill` (no ports) → ready → decrypt+`gunzip`+`psql ON_ERROR_STOP=1`
+  exit 0 (42 log lines) → **deployments=8, environments=2,
+  id8=`brokendrill1/rollback`** → container removed. **3.6 s** from throwaway start
+  to verified (tiny DB; excludes provisioning a new host). Live DB and production
+  untouched; final checks: local+public Repo2 `/health` ok, stats still 8,
+  `cajachicacr.com/health` healthy.
+- **Off-site:** today's encrypted dump copied to the workstation memory folder
+  `E:\Datos\IA\CICD - Project\backups\` via SCP; server and local sha256 identical
+  (`OFFSERVER_COPY_MATCH=OK`). **Scheduled remote still pending** — ADR-0018's
+  R2/Drive-via-rclone target needs the student's own free-tier account (cannot be
+  created here); the job hook is ready and the exact enablement steps are in
+  `runbook-backups.md`. Until then RPO is met by the nightly job + manual copies.
+- **Repo hygiene:** `.gitignore` extended (`backups/`, `*.sql.gz`, `*.sql.gz.enc`,
+  `*.dump`) so dumps can never be committed by accident.
+- **Docs updated locally on `develop` (uncommitted, not pushed):** new
+  `scripts/pg-backup.sh` + `docs/runbook-backups.md`, `.gitignore`, stage-13
+  (Session 3 items; scheduled off-site left explicitly pending), execution-plan
+  (Current Status, Phase 13 checklist/status, repo-state note), this entry,
+  environment.md, README, AGENTS.md. Memory folder synced (hashes verified).
+- **Next session:** Phase 14 Session 1 — observability (Uptime Kuma `/health` every
+  60 s, ADR-0011), or first the pending student decision: create the free
+  R2/Drive account so the scheduled off-site remote can be switched on.
+
+---
+
+## 2026-12-20 — Stage 13 Session 2 COMPLETE: persistence proof (force-recreate, journal intact) + log limits 10m×3 + secrets runbook
+
+**Phase / Stage:** Phase 13 — Production Hardening · Stage 13 Session 2 — **done**.
+Executed over SSH by the AI agent at the student's explicit request ("haz todo esto
+desde la rama develop"); **local `develop` only, nothing pushed**. Scope was Repo2
+on the owned Hetzner server only — production `caja-chica-bot` untouched
+(adaptation noted where the generic checklist said "all services").
+Evidence: `screenshots/stage-13/session-2/00-pre-state.txt` (pre snapshot + baseline:
+logging unbounded) and `01-persistence-log-limits.txt` (apply + verification; IP redacted).
+
+- **Pre-state:** volume `repo2_postgres_data` present; `/api/stats` → 8 deployments
+  (all `prod`, last = id 8 rollback drill); id 8 body captured; disk 38% used;
+  server `.env` = `deploy:deploy` mode 600; baseline logging on both Repo2
+  containers = `json-file` with **no** max-size/max-file.
+- **Persistence + logging (one combined, backed-up change):** server compose backed
+  up to `/opt/repo2/docker-compose.yml.bak-20261220-stage13s2`; `logging: json-file`
+  with `max-size: "10m"`, `max-file: "3"` inserted under **both** Repo2 services
+  (diff vs backup = +10 lines only, comments/ownership preserved, run as `deploy`);
+  `docker compose -p repo2 config -q` → valid; then
+  `docker compose -p repo2 up -d --force-recreate` (recreate is required for new log
+  config and doubles as the persistence drill). Healthy on the 2nd local probe;
+  **stats 8 → 8** with id 8 and `last_deployment_at` unchanged — data lives in the
+  named volume, not the container. `docker inspect` confirms
+  `max-size=10m max-file=3` effective on `repo2-app-1` and `repo2-db-1`.
+  Repo `docker-compose.yml` updated identically (local stack).
+- **Secrets hygiene:** server `.env` re-verified `deploy:deploy` 600 after the
+  recreate; `git ls-files` shows **no** tracked `.env`/keys/certs/tfstate;
+  `.env.example` holds placeholders only. Full inventory (9 credentials: journal
+  `API_KEY`, PostgreSQL password, deploy SSH key, personal SSH keys, Docker Hub PAT,
+  GitLab registry token, auto `GITHUB_TOKEN`, read-only Hetzner token, GitLab/GitHub
+  code keys) with scopes + step-by-step rotation and post-rotation checks documented
+  in **`docs/runbook-secrets.md`** — including two load-bearing warnings found during
+  the audit: (1) changing the PostgreSQL password in `.env` alone breaks auth against
+  the volume-initialized password (must `ALTER ROLE` in-DB first, never delete the
+  volume); (2) re-running the Ansible `user` tag (`authorized_key exclusive: true`
+  with only the personal key) would remove the CD deploy key from
+  `deploy:authorized_keys` and break CD.
+- **Production safety:** `cajachicacr.com/health` healthy before and after; public
+  Repo2 HTTPS `/health` ok and `/` → 200 after the recreate through the shared Caddy.
+  Log limits were **not** applied to the production stack (would require recreating
+  production containers — separate maintenance decision, recorded as adaptation).
+- **Docs updated locally on `develop` (uncommitted, not pushed):** server-side compose
+  + repo `docker-compose.yml`, stage-13 (Session 2 items), execution-plan (Current
+  Status, Phase 13 checklist/status, repo-state note), this entry, environment.md,
+  README, AGENTS.md, new `docs/runbook-secrets.md`. Memory folder synced (hashes).
+- **Next session:** Phase 13 Session 3 — daily `pg_dump` job + retention, off-site
+  copy to a free target (Cloudflare R2 / Drive via rclone), restore drill into a
+  fresh PostgreSQL with verification evidence.
+
+---
+
+## 2026-12-20 — Extended close: full reverse-proxy Q&A (ports, certificates, routing logic, scale/HA, container replicas) + final verification; memory synced
+
+**Phase / Stage:** Phase 13 (conceptual consolidation after Session 1). **No infrastructure
+changes in this block** — read-only verifications only (external `curl`, `docker ps`,
+prod `/health`). Practical record for today remains in the three entries below
+(Stage 12 Session 3 drill, Stage 13 Session 1 HTTPS, first end-of-day Q&A). This entry
+documents the extended concept Q&A that followed, in the order it was taught
+(simple/no-code first, then technical), because it is the student's learning record
+for the reverse-proxy model now running on the server. Student instructions still in
+force: branch `develop` only, **no push without explicit request** (obeyed).
+Final verification at documentation time: external `https://repo2.<server-ip>.sslip.io/health`
+→ ok, `/` → 200, `ssl_verify_result=0`; production `cajachicacr.com/health` → healthy;
+`repo2-app-1` (`b5feecd5`, healthy), `repo2-db-1` healthy, `caja-chica-bot-caddy-1`
+(`caddy:2-alpine`, host 80/443->80/443, up 20 h).
+
+- **URL without a port:** `https://…` implies port **443** (as `http://` implies 80); an
+  explicit port is written only for non-standard ones. Full traffic path taught:
+  browser → DNS (sslip.io name → server IP) → Internet → server **IP:443** → Docker
+  publishing → **Caddy container** (TLS termination) → shared Docker network
+  `repo2_default` → **`repo2-app-1:8000`** (inside the app container) → response back
+  through Caddy (re-encrypted). The host loopback `127.0.0.1:8001` is a separate path
+  (SSH tunnel / CD healthcheck), **not** part of the public route.
+- **"Two apps cannot listen on the same port" — refined rule:** not in the same
+  network namespace / same IP:port. Public **443** on this host has exactly **one**
+  owner — the Caddy container (Docker `docker-proxy` forwards host 80/443 to it);
+  caja-chica-bot never owned host 443. Internal **8000** repeats legally because each
+  container has its own network namespace/IP: prod `app:8000` on
+  `caja-chica-bot_internal` vs `repo2-app-1:8000` on `repo2_default`. Analogy used:
+  one street doorbell (host 443) wired to a concierge desk; flat/office numbers (8000)
+  may repeat across buildings/networks.
+- **Standard pattern confirmed:** a single reverse proxy (Caddy/Nginx/Traefik/HAProxy,
+  or a cloud LB / Kubernetes Ingress-Gateway — same role) is the only public entry on
+  80/443; backends live in private networks with no published ports; routing is mainly
+  by **hostname** (preferred over path routing and over per-app public ports).
+  Analogies: building concierge / hotel front desk / telephone switchboard.
+- **What Caddy actually keys on (the student's exact doubt):** *not* the caller's IP
+  and not the destination IP (identical for every site on this server) — it keys on
+  the **name the browser announces**: in HTTPS the **SNI** name in the initial
+  handshake (before encryption, also used to select the certificate), and consistently
+  the **Host** header inside the request; on port 80 the Host header (today it only
+  answers `308` to HTTPS). DNS resolves name → this server's IP beforehand; Caddy then
+  consults its site table (the `Caddyfile`) and dials the internal upstream by
+  container name (Docker DNS → container IP on the right network).
+- **Certificates, exactly:** a certificate is a *public*, CA-signed identity document
+  for one exact name (subject/SAN, issuer — here Let's Encrypt, validity dates, public
+  key). It contains no secret. The matching **private key** never leaves the server
+  (Caddy data volume); trust comes from the browser proving the server possesses it
+  during the TLS handshake, plus chain/name/expiry verification against pre-trusted
+  roots. One server holds **many** certs (one per name; wildcard SANs possible);
+  Caddy selects by SNI, obtained them automatically (ACME) and auto-renews. A wrong/
+  unknown-name cert would fail browser verification even if encryption worked.
+  Evidence on this server: issuer `Let's Encrypt YE2`, `Verify return code: 0`, external
+  `ssl_verify_result=0`.
+- **Routing logic as it looks (simplified from the real `Caddyfile`):**
+  `cajachicacr.com { reverse_proxy app:8000 }` and
+  `repo2.<server-ip>.sslip.io { reverse_proxy repo2-app-1:8000 }` — pseudocode:
+  on SNI/Host match → present that name's cert → forward HTTP (plaintext, private
+  network) to that upstream → return the response inside TLS; no match → no site.
+  In the real config the prod site additionally splits `/health` and the WhatsApp
+  webhook handles, all to the same `app:8000`; Repo2's block forwards every path.
+- **Scale to ~1.000 apps (student's scenario, clarified):** the scalable shape is
+  **one (or a few) proxy container(s) publishing host 443 + N backend app containers
+  with no Caddy and no host ports**, config directory growing per hostname. Host
+  `docker-proxy` is a dumb fixed L4 rule created at container start
+  (host:443 → that Caddy container:443); it does not inspect names and never "chooses"
+  an app per request — Caddy does. Per-app Caddy/Nginx containers are possible only as
+  an *inner* layer behind the central entry (double proxy) or each on its own public
+  port/IP; 1.000 of them cannot each own host 443. Practical limits are resources
+  (CPU/RAM/bandwidth/DB, TLS handshake cost, file descriptors), config/cert volume
+  (Let's Encrypt weekly per-domain issuance limits → wildcard certs at scale), and
+  operating one config that must be validated/reloaded carefully — not a fixed route
+  count (CDNs/LBs run this pattern at millions of hostnames, distributed).
+- **Avoiding the single-point-of-failure in real life (curiosity question):** duplicate
+  the reception point — several proxy instances on **different machines** behind a
+  load balancer / health-checked DNS (anycast/CDN edge at large scale), app replicas
+  behind them, deploy config safely (`validate` → graceful reload → rollbackable,
+  Git-versioned), monitoring + auto-restart, draining on shutdown. Small projects
+  consciously accept one proxy with restart policy + backup + rehearsed restore.
+- **Container-replication nuance (final student synthesis, confirmed with this fix):**
+  an image is a template; every container from it is an independent copy. On **one**
+  host only one container can own the public socket (`0.0.0.0:443`) at a time — a second
+  Caddy copy there is internal/standby (swap needs orchestration) and protects only
+  against process failure (recreated from image+config in seconds), not host failure.
+  True parallel replicas live on **other servers**, each publishing its own 443 behind
+  the LB/DNS. "Several Caddys/Nginxes" in one fleet can also mean heterogeneous proxy
+  software per machine, or different image *versions* as separate containers — only
+  one of them owns a given host's 443. Ideal greenfield = dedicated proxy container
+  (config as code, certs in its volume, networks planned); ours is the same pattern
+  adapted by reusing the production stack's Caddy (runtime network connect; limitation
+  documented in stage-13).
+- **Student's final restated model (validated):** many apps may share the same internal
+  port number; containerize Caddy as the single reception point publishing the server's
+  443 and directing by name to the correct container; because it is an independent
+  container built from an image, the reception point is replicable (on other hosts)
+  when it fails. Next practical step remains **Phase 13 Session 2** (persistence, log
+  limits, secrets). Memory synced after this entry (hash-compared, 0 drift); nothing
+  committed or pushed.
+
+---
+
+## 2026-12-20 — End of day: concept Q&A + production-safety & public-access verification; memory synced; local `develop` unpushed
+
+**Phase / Stage:** Phase 12/13 close-out for the day. Today's practical entries are
+separate above (Stage 12 Session 3 rollback drill; Stage 13 Session 1 reverse proxy +
+HTTPS). This entry records the rest of today's work: read-only connectivity
+verification at session start, the concept explanations/Q&A at the student's request,
+and two live verifications (production untouched; public URL reachable). Student
+instructions in force all day: **work on branch `develop`; never push to GitHub/GitLab
+without an explicit request** — obeyed (no push performed; today's docs are local
+uncommitted changes on `develop`). Review format: simple no-code explanations first,
+then technical follow-ups; formal comprehension review remains deferred by student
+decision until the project finishes.
+
+- **Session-start connectivity (read-only):** `git fetch github` + `git fetch gitlab`
+  OK, local `develop` = `master` = both remotes at `b5feecd5` (content parity clean);
+  SSH to Hetzner via the WSL alias `mi-vps` (`root` in WSL `/root/.ssh`; no such alias
+  in the Windows config, IP kept out of the repo). Server `ubuntu-4gb-fsn1-1`,
+  Repo2 healthy on `b5feecd5` (journal id 7), production healthy.
+- **Concept Q&A (explained simply first, per student request):**
+  1. *Rollback drill, no-code version:* "video-game save point" analogy — install a
+     deliberately broken version on the test stack, pulse-check every 3 s, restore the
+     previous good tag, back to healthy in 54.8 s total; production never touched.
+  2. *Rollback tool/flow/how:* the real mechanism is the **`deploy` job in
+     `.github/workflows/ci.yml`** (GitHub Actions), last stage of the flow after
+     publish: SSH as `deploy` → save `PREV` → set new SHA `IMAGE_TAG` → `pull app` +
+     `up -d` → `/health` loop 12 × 3 s → on failure restore `PREV`, pull/up again,
+     journal `rollback`, pipeline red; on success journal `success`. Docker/Compose
+     only executes the desired tag; the rollback decision lives in the job script.
+     Today's drill was a manual SSH replica of that logic (local broken image).
+  3. *Next step explained simply:* "front door with a padlock" — free public hostname +
+     reverse proxy (porter) in front + HTTPS encryption; app stays internal.
+     Student approved execution ("sí claro, hazlo").
+  4. *Production-safety question ("does this harm caja-chica-bot?"):* re-verified live —
+     prod `/health` ok, all 5 prod containers up 19 h (nothing restarted/recreated),
+     Caddy `ip_forward=1` read-only check. Answer documented honestly: Phase 13 S1
+     touched production only via (a) the additive, backed-up, validated `Caddyfile`
+     site block with graceful reload and (b) the runtime network connect; no changes
+     to prod code/compose/`.env`/DB/Redis/volumes. Caveats recorded in stage-13:
+     runtime-only network attachment (lost if the prod stack is recreated — only
+     Repo2's public access drops, prod unaffected) and the theoretical shared-network
+     bridging surface of one container on both networks; fully reversible
+     (restore Caddyfile backup + reload, optionally disconnect).
+  5. *Public-access question:* student asked whether the project is reachable by URL —
+     verified externally from WSL (outside the server): `https://repo2.<server-ip>.sslip.io/health`
+     → ok, `/` → 200, certificate valid (`ssl_verify_result=0`). Full IP-bearing URL
+     exists only in this chat and the server `Caddyfile`; repo/docs keep `<server-ip>`.
+- **Final state at close (verified):** Repo2 `b5feecd5` healthy locally and over
+  public HTTPS, journal ids 1–8, `.env` `deploy:deploy` 600; production
+  `caja-chica-bot` healthy (5 containers + Caddy, 19 h uptime); local `develop`
+  holds today's drill/Stage-13 docs **uncommitted and unpushed** per instruction.
+- **Memory sync:** `C:\Repo2` ↔ `E:\Datos\IA\CICD - Project` hash-compared
+  (docs + AGENTS/README + stage-12/13 screenshots, 46 files, 0 drift after syncing
+  this entry and the execution-plan note).
+- **Next session:** Phase 13 Session 2 — persistence (volume-survival proof), log
+  rotation limits, secrets hygiene/scopes documentation. Pending student decision
+  whenever they ask: commit/push today's local `develop` changes (pushing to
+  `develop` would also trigger a new CD auto-deploy of the docs commit's image).
+
+---
+
+## 2026-12-20 — Stage 13 Session 1 COMPLETE: Repo2 public over HTTPS via the existing production Caddy (sslip.io + Let's Encrypt)
+
+**Phase / Stage:** Phase 13 — Production Hardening · Stage 13 Session 1 — **reverse
+proxy + HTTPS done**. Executed over SSH by the AI agent at the student's explicit
+request, **local branch `develop` only, nothing pushed** (student instruction:
+no uploads to the repos without asking). Review block deferred per the standing
+student decision. Evidence: `screenshots/stage-13/session-1/01-reverse-proxy-https.txt`
+(server IP redacted to `<server-ip>`).
+
+- **Inventory first (read-only):** production Caddy is the container
+  `caja-chica-bot-caddy-1` (`caddy:2-alpine`, host 80/443, config
+  `/opt/caja-chica-bot/Caddyfile` bind-mounted to `/etc/caddy/Caddyfile`, certs in the
+  `caddy_data` volume); it sat only on `caja-chica-bot_internal`, Repo2 only on
+  `repo2_default`. No host Caddy binary/service. No DuckDNS account/token exists in
+  the local files.
+- **Design choice (owned-server adaptation):** reuse that Caddy instead of adding a
+  second Nginx (would conflict on 80/443). Free hostname **sslip.io**
+  (`repo2.<server-ip>.sslip.io`, resolves to the server IP, no account; the IP stays
+  out of the repo). Additive site block appended to the production `Caddyfile`:
+  `reverse_proxy repo2-app-1:8000` + the same security headers as the production site.
+- **Safety sequence:** pre-checks (prod + Repo2 healthy, DNS resolves, site absent) →
+  backup `/opt/caja-chica-bot/Caddyfile.bak-20261220-stage13` (sha256 matched) →
+  append block → `caddy validate` OK (only a pre-existing fmt warning at line 6) →
+  runtime `docker network connect repo2_default caja-chica-bot-caddy-1` →
+  graceful `caddy reload` (container **not** recreated; still the same uptime).
+  Auto-restore paths were wired for validate/reload failures; none triggered.
+- **Result:** Let's Encrypt certificate issued automatically ~15 s after reload
+  (issuer `YE2`, openssl `Verify return code: 0`); `https://repo2.<server-ip>.sslip.io/health`
+  → `{"status":"ok","database":"ok"}`, `/` → 200, `http://…` → `308` to HTTPS.
+  Verified again **externally from WSL** (outside the server): `/health` ok,
+  root 200, `ssl_verify_result=0`. Production `https://cajachicacr.com/health`
+  healthy before/after at every step. This closes the last open Phase 12 item
+  (public `/health`, now over HTTPS).
+- **Known limitation (documented in stage-13):** the `repo2_default` attachment is
+  runtime-only (production compose intentionally untouched). If the production Caddy
+  container is recreated, re-run the `network connect` one-liner; undo path = restore
+  the Caddyfile backup + reload.
+- **Docs updated locally on `develop` (uncommitted, not pushed):** stage-13
+  (Session 1 items + limitation), execution-plan (Current Status, Phase 12 last item
+  ticked, Phase 13 checklist/status, repo-state note), this entry, environment.md,
+  README, AGENTS.md. Memory folder synced for these files (hashes verified).
+- **Next session:** Phase 13 Session 2 — persistence (volume-survival proof), log
+  rotation limits on all Repo2 services, secrets hygiene/scopes documentation.
+  Review queue (when the deferred comprehension review resumes): reverse proxy vs
+  direct exposure, why hostname is required for Let's Encrypt, TLS termination point.
+
+---
+
+## 2026-12-20 — Stage 12 Session 3 COMPLETE: rollback drill (recovery 54.8 s, journal id 8) + runbook written
+
+**Phase / Stage:** Phase 12 — Deployment · Stage 12 Session 3 — **drill + runbook done**.
+Executed over SSH by the AI agent at the student's explicit request (`hazlo`) on the
+isolated Repo2 stack only (`/opt/repo2`, project `repo2`); production
+`caja-chica-bot` not touched. Review block deferred per the standing student decision
+(comprehension review after the project finishes). Evidence:
+`screenshots/stage-12/session-3/01-rollback-drill.txt`.
+
+- **Connectivity pre-check (read-only):** `git fetch github` + `git fetch gitlab` OK;
+  local `develop` = `master` = both remotes at `b5feecd5`, diff empty. SSH via WSL
+  alias `mi-vps` (`root` in WSL; Windows `~/.ssh/config` has no such alias) →
+  `ubuntu-4gb-fsn1-1` Ubuntu 26.04.1. Live journal check: id 7 = `b5feecd5` success
+  (`github-actions`, its 2026-12-19 CD auto-deploy — newer than the `ad354e14` the
+  2026-12-19 docs closed with).
+- **Drill method:** local-only broken image `erickdev8/mi-app:brokendrill1`
+  (`FROM mi-app:b5feecd5` + `CMD sleep infinity`), built on the server, **never
+  pushed to any registry**. As `deploy` in `/opt/repo2`: `IMAGE_TAG` →
+  `brokendrill1` (14:27:41 UTC) → `docker compose -p repo2 up -d app` → deploy-job
+  health loop (12 × 3 s) → **failed at 38.6 s** → restore `b5feecd5` → `pull app`
+  + `up -d` → healthy on 2nd recovery attempt. **Total recovery 54.8 s.**
+- **Journal:** entry **id 8** (`version: brokendrill1`, `status: rollback`,
+  `environment_id: 2`, `deployed_by: rollback-drill`, message with measured time).
+  Deviations from the job documented in the stage doc (local image ⇒ no registry
+  pull for the broken tag; recovery loop until healthy instead of fixed sleep;
+  entry recorded after verified recovery so it carries the measured time).
+- **Post-state verified independently:** `IMAGE_TAG=b5feecd5`, `.env`
+  `deploy:deploy` 600, `repo2-app-1`/`repo2-db-1` healthy, `/health` ok,
+  production `https://cajachicacr.com/health` healthy (7 containers), broken image
+  deleted locally. Reboot drill **not repeated** (already proven in Stage 11
+  close-out on this shared host; execution-plan Phase 12 checklist already ticked).
+- **Runbook written:** `docs/runbook-rollback.md` (3 steps: identify PREV from the
+  journal → restore tag + `pull`/`up -d` as `deploy` → verify `/health`, prod, and
+  record the `rollback` journal entry; exact commands).
+- **Docs updated:** stage-12 (Session 3 section + checklists), execution-plan
+  (Current Status, Phase 12 checklist/status, repo-state note), README, AGENTS.md
+  status line. **No commit/push** (not requested; sync-only preference).
+- **Next session:** Phase 13 Session 1 — Nginx/Caddy reverse proxy + free
+  hostname/HTTPS for Repo2 (includes pending public-IP `/health` check), then
+  backups + restore drill. Review queue: deferred comprehension review per student
+  decision; candidate concepts when resumed: rollback branches (pull vs health),
+  immutable tag vs `:latest` on the server.
+
+---
+
 ## 2026-12-19 — End of day: CD over SSH validated twice (runs #179 + #180), repo synced, next rollback drill
 
 **Phase / Stage:** Phase 12 — Deployment · Stage 12 Session 1 complete. End of day on

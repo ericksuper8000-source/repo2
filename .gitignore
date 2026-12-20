@@ -30,3 +30,9 @@ Thumbs.db
 
 # Docker local state (never commit local runtime state)
 *.log
+
+# Database backups (ADR-0018: dumps stay encrypted and out of Git, always)
+backups/
+*.sql.gz
+*.sql.gz.enc
+*.dump

@@ -1,0 +1,77 @@
+===== STAGE 13 SESSION 2 - PERSISTENCE PROOF + LOG LIMITS (repo2 only) =====
+WSL control start: 2026-12-20T09:22:07-06:00
+--- apply start: 2026-12-20T15:22:13+00:00 host=ubuntu-4gb-fsn1-1 ---
+public host (redacted in evidence): repo2.<server-ip>.sslip.io
+--- pre snapshot ---
+{"status":"ok","database":"ok"}
+PRE_TOTAL_DEPLOYMENTS=8
+prod pre health OK
+[15:22:16.662] backup compose -> docker-compose.yml.bak-20261220-stage13s2 (as deploy)
+-rw-r--r-- 1 deploy deploy 1575 Dec 19 17:49 docker-compose.yml.bak-20261220-stage13s2
+[15:22:16.705] insert logging limits (as deploy, preserves comments/ownership)
+logging blocks inserted after db: and app: service lines
+--- diff backup -> new compose ---
+--- docker-compose.yml.bak-20261220-stage13s2	2026-12-19 17:49:38.174060979 +0000
++++ docker-compose.yml	2026-12-20 15:22:16.734776725 +0000
+@@ -11,6 +11,11 @@
+ 
+ services:
+   db:
++    logging:
++      driver: json-file
++      options:
++        max-size: "10m"
++        max-file: "3"
+     image: postgres:16
+     environment:
+       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER missing in .env}
+@@ -28,6 +33,11 @@
+     restart: unless-stopped
+ 
+   app:
++    logging:
++      driver: json-file
++      options:
++        max-size: "10m"
++        max-file: "3"
+     image: erickdev8/mi-app:${IMAGE_TAG:?IMAGE_TAG missing in .env}
+     environment:
+       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+[15:22:16.773] validate compose (config -q)
+config valid
+[15:22:16.925] force-recreate repo2 containers (volume persists; prod untouched)
+ Container repo2-db-1 Recreate 
+ Container repo2-db-1 Recreated 
+ Container repo2-app-1 Recreate 
+ Container repo2-app-1 Recreated 
+ Container repo2-db-1 Starting 
+ Container repo2-db-1 Started 
+ Container repo2-db-1 Waiting 
+ Container repo2-db-1 Healthy 
+ Container repo2-app-1 Starting 
+ Container repo2-app-1 Started 
+[15:22:24.611] wait local /health (12 x 3s)
+[15:22:24.636] attempt 1: not healthy yet
+[15:22:27.958] attempt 2: HEALTHY
+--- post data verification (persistence proof) ---
+{"status":"ok","database":"ok"}
+{"total_deployments":8,"success_rate":87.5,"last_deployment_at":"2026-12-20T14:28:36.288333","per_environment":[{"environment_id":1,"environment_name":"dev","total_deployments":0,"success_rate":0.0},{"environment_id":2,"environment_name":"prod","total_deployments":8,"success_rate":87.5}]}
+POST_TOTAL_DEPLOYMENTS=8 (PRE=8)
+{"id":8,"version":"brokendrill1","environment_id":2,"environment_name":"prod","status":"rollback","message":"Rollback drill 2026-12-20: broken tag brokendrill1 failed healthcheck; rolled back to b5feecd5 in 54.8s","deployed_by":"rollback-drill","created_at":"2026-12-20T14:28:36.288333"}
+repo2_postgres_data local
+--- logging config effective on new containers ---
+repo2-app-1: json-file max-size=10m max-file=3
+repo2-db-1: json-file max-size=10m max-file=3
+--- public + production verification ---
+{"status":"ok","database":"ok"}
+public_root_http=200
+{"redis":"ok","celery":"ok","status":"healthy"}
+NAME          IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+repo2-app-1   erickdev8/mi-app:b5feecd5   "uvicorn app.main:ap…"   app       16 seconds ago   Up 8 seconds (healthy)    <server-ip>:8001->8000/tcp
+repo2-db-1    postgres:16                 "docker-entrypoint.s…"   db        16 seconds ago   Up 14 seconds (healthy)   5432/tcp
+/opt/repo2/.env owner=deploy:deploy mode=600
+/dev/sda1        38G   14G   23G  38% /
+APPLY_OK PRE_TOTAL=8 POST_TOTAL=8 BACKUP=docker-compose.yml.bak-20261220-stage13s2
+--- apply end: 2026-12-20T15:22:33+00:00 ---
+APPLY_EXIT=0
+WSL control end: 2026-12-20T09:22:33-06:00

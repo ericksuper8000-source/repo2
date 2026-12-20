@@ -55,7 +55,7 @@ the **product-first principle** (ADR-0016). The route:
   Terraform v1.17.2 verified, `infra/` adopts the server (`import` ID 165029892, `plan`
   = `No changes`, Read-only API token in gitignored `.env`, `prevent_destroy`; write
   rejected 403). Repo2 isolated stack deployed in `/opt/repo2` (project `repo2`,
-  `127.0.0.1:8001`, image `ad354e14`, journal ids 1–6, production untouched). Stage 11
+  `127.0.0.1:8001`, image `b5feecd5`, journal ids 1–8, production untouched). Stage 11
   Session 1 ✅ read-only Linux baseline 2026-12-19 (evidence
   `screenshots/stage-11/session-1/01-linux-baseline.txt`). Stage 11 Session 2 ✅ safe
   hardening applied with Ansible 2026-12-19 (`ansible/site.yml`, idempotent `changed=0`):
@@ -68,8 +68,21 @@ the **product-first principle** (ADR-0016). The route:
   `repo2-cd-github-actions`; GitHub secrets `DEPLOY_HOST`/`DEPLOY_USER`/`DEPLOY_SSH_KEY`;
   `deploy` job in `.github/workflows/ci.yml` with pull + `up -d` + healthcheck + rollback
   + journal record; run #179 → `/opt/repo2` `e50f0e8d` journal id 5; run #180 → `ad354e14`
-  journal id 6; every push to `develop` auto-deploys). Next: rollback drill + runbook
-  (Session 3).
+  journal id 6; every push to `develop` auto-deploys). **Stage 12 Session 3 ✅
+  2026-12-20**: rollback drill (broken local tag `brokendrill1` failed healthcheck,
+  rolled back to `b5feecd5`, **recovery 54.8 s**, journal id 8) + runbook
+  `docs/runbook-rollback.md`. **Stage 13 Session 1 ✅ 2026-12-20**: Repo2 public over
+  HTTPS via the existing production Caddy (site block + backup + validate/reload,
+  sslip.io hostname `repo2.<server-ip>.sslip.io`, Let's Encrypt verified; runtime
+  network connect limitation documented in stage-13; local `develop` only per student
+  instruction — **never push without explicit request**). **Stage 13 Session 2 ✅
+2026-12-20**: persistence proof (force-recreate, journal intact 8→8), log limits
+`json-file 10m×3` on both Repo2 services, secrets runbook
+`docs/runbook-secrets.md`. **Stage 13 Session 3 ✅ 2026-12-20**: nightly encrypted
+`pg_dump` cron (03:15, retention 7, `scripts/pg-backup.sh` +
+`docs/runbook-backups.md`), restore drill **3.6 s** verified, today's dump copied
+off-server (sha matched); scheduled rclone→R2/Drive remote **pending the student's
+free account** (hook ready). Next: Phase 14 (observability).
   Pending: student verification answers (deferred until the project is finished). GitLab
   public/private (ADR-0014), secret scopes/rotation (ADR-0013/0015).
 
