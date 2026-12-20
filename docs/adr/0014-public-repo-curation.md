@@ -58,6 +58,24 @@ no architecture, no demo).
 - The GitLab mirror decision (public curated vs private) is recorded in the session log
   when resolved.
 
+## Addendum — curation executed (2026-12-20, Phase 15 Session 2)
+
+- **Internal docs moved out of the public repo** (git tree; copies live in the
+  student's memory folder on `E:`): `AGENTS.md`, `docs/session-log.md`,
+  `docs/mentor-constitution.md`, `docs/delivery-story.md`, `docs/execution-plan.md`,
+  `docs/environment.md`, `docs/learning-roadmap.md`, `docs/project-specification.md`,
+  `INSTRUCCIONES SESION DIARIA - IA.txt`. Kept public: README v2, LICENSE, CHANGELOG,
+  ADRs, stage reports, runbooks, monitoring/scripts READMEs, code, infra, ansible,
+  monitoring configs and screenshots.
+- **GitLab decision:** GitLab (`ericksuper80-group/repo2`) **stays a private
+  backup/validation mirror**; the public curated portfolio is GitHub
+  (`ericksuper8000-source/ci-cd-pipeline-labs`). No doc claims a public GitLab mirror.
+  Making GitLab public is an optional manual step later (Settings → General →
+  Visibility) once curated the same way.
+- **History:** not rewritten (optional stretch, rejected for now — the old commits
+  contain process noise, not secrets). Verified with gitleaks 8.30.1 over the full
+  history: 419 commits, 0 leaks (`screenshots/stage-15/session-2/01-gitleaks-full-history.txt`).
+
 ## If It Disappeared
 
 The public repo stays a confusing mix of diary and code — the strongest learning

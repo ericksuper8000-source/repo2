@@ -2,11 +2,14 @@
 
 > **Phase:** Phase 15 — Portfolio (route v2.2)
 > **Estimated duration:** 2–3 sessions
-> **Status:** 🔄 In progress — **Session 1 (README v2 & repository polish) complete
-> 2026-12-20**; Sessions 2–3 (curation; evidence/video/rehearsal) pending.
-> Repo renamed to `ci-cd-pipeline-labs`; release **v1.2.0** published with GitHub
-> Releases for all four tags. Evidence: GitHub Releases page, tagged commit
-> `b5277e0`, CI runs 50663935754 (develop) + 50664638522 (tag v1.2.0).
+> **Status:** 🔄 In progress — **Session 1 (README v2 & repository polish) COMPLETE
+> 2026-12-20** and **Session 2 (curation, ADR-0014) COMPLETE 2026-12-20**; Session 3
+> (evidence/video/rehearsal) pending. Repo renamed `ci-cd-pipeline-labs`; release
+> **v1.2.0** with GitHub Releases for all four tags; internal AI/planning docs moved
+> out of the public repo; gitleaks clean (419 commits, 0 leaks); GitLab stays a
+> private backup/validation mirror. Evidence: GitHub Releases page, tagged commit
+> `b5277e0`, CI runs 50663935754 (develop) + 50664638522 (tag v1.2.0),
+> `screenshots/stage-15/session-2/01-gitleaks-full-history.txt`.
 > **Prerequisites:** Stages 09–14 complete. ADR-0014 (public curation).
 > The Kubernetes/GitOps lab (ADR-0019) is **Phase 16**, after this portfolio v1;
 > its evidence folds into a final portfolio update there.
@@ -68,14 +71,36 @@ of their attention before they decide whether to invite you to a technical inter
       `git remote` URL + `docs/environment.md`/`AGENTS.md` updated; GitLab mirror
       decision deferred to Session 2 per ADR-0014.
 
-### Session 2 — Curation (ADR-0014)
+### Session 2 — Curation (ADR-0014) (2026-12-20, COMPLETE)
 
-- [ ] Move internal docs out of the public repo: `AGENTS.md`, `session-log.md`,
-      `mentor-constitution.md`, session instructions, internal delivery-story notes
-      (private repo or excluded folder)
-- [ ] Resolve the GitLab decision: public curated mirror (recommended) or stop calling
-      it public — record in session log
-- [ ] Verify no secrets/keys in history (gitleaks clean) — evidence
+- [x] Move internal docs out of the public repo — removed from the public git tree with
+      `git rm` (the memory folder on `E:` is the working copy; copies verified
+      hash-identical before removal): `AGENTS.md` (mentor operating manual),
+      `docs/session-log.md` (daily diary), `docs/mentor-constitution.md`,
+      `docs/delivery-story.md` (internal delivery-story notes), `docs/execution-plan.md`
+      (status/planning), `docs/environment.md` (local environment reference),
+      `docs/learning-roadmap.md` (competency map), `docs/project-specification.md`
+      (learning project spec), `INSTRUCCIONES SESION DIARIA - IA.txt` (session
+      instructions). **Kept public:** README v2, LICENSE, CHANGELOG, `docs/adr/`,
+      `docs/stages/`, `docs/runbook-*.md`, `monitoring/README.md`, `scripts/README.md`,
+      code/tests/Dockerfile/CI, `infra/`, `ansible/`, `monitoring/`, `screenshots/`.
+      `docs/stages/README.md` notes that internal docs live outside the public mirror.
+      Git history is **not** rewritten (ADR-0014: optional stretch; the old content is
+      process noise, not secrets — gitleaks clean).
+- [x] Resolve the GitLab decision — **GitLab stays a private backup/validation
+      mirror** (confirmed private: GitLab API returns 404 unauthenticated; no API token
+      available in this environment to flip visibility programmatically). The public
+      curated portfolio lives on **GitHub** (`ericksuper8000-source/ci-cd-pipeline-labs`);
+      no doc claims a public GitLab mirror (README v2 lists GitLab CI as validation
+      mirror and GitLab Registry as the third image registry). Making GitLab public
+      later is an optional manual step in GitLab → Settings → General → Visibility
+      once its content is curated the same way. Recorded in session log + ADR-0014
+      addendum.
+- [x] Verify no secrets/keys in history (gitleaks clean) — **gitleaks 8.30.1** (same
+      version as CI): `gitleaks git C:\Repo2 --no-banner --redact --exit-code 1` →
+      exit 0, **419 commits scanned, ~1.40 MB, no leaks found**; evidence
+      `screenshots/stage-15/session-2/01-gitleaks-full-history.txt`. The CI `security`
+      job also scans the full history on every push (green on all runs above).
 
 ### Session 3 — Evidence, demo, rehearsal
 

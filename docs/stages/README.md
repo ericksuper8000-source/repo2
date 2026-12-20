@@ -24,7 +24,15 @@
 > product (Deploy Journal) before any infrastructure; Stage 10 provisions the server
 > sized from that product. **Route v2.2 (2026-12-16, ADR-0019):** adds Stage 16 as a
 > segregated post-core Kubernetes/GitOps lab after Stage 15; Phases 9–15 are
-> unchanged. Stage documents are kept in sync with `docs/execution-plan.md`.
+> unchanged. Stage documents are kept in sync with the project's internal execution
+> plan (working copy kept outside this public repository).
+>
+> **Public repository note (curation, ADR-0014 — 2026-12-20):** the internal working
+> documents (execution plan, session log, mentor manual, environment notes, learning
+> roadmap, project specification and delivery story) are kept outside this public
+> repository in the student's memory folder. ADRs, stage reports, runbooks and
+> monitoring docs stay public as the engineering record; historical references to
+> internal files inside old stage reports point to that private working copy.
 
 ---
 
