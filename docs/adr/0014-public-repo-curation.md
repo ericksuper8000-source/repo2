@@ -69,7 +69,9 @@ no architecture, no demo).
   monitoring configs and screenshots.
 - **GitLab decision:** GitLab (`ericksuper80-group/repo2`) **stays a private
   backup/validation mirror**; the public curated portfolio is GitHub
-  (`ericksuper8000-source/ci-cd-pipeline-labs`). No doc claims a public GitLab mirror.
+  (`ericksuper8000-source/repo2`, renamed from `ci-cd-pipeline-labs` on 2026-12-20 to
+  match the GitLab project name; GitHub redirects preserved). No doc claims a public
+  GitLab mirror.
   Making GitLab public is an optional manual step later (Settings → General →
   Visibility) once curated the same way.
 - **History:** not rewritten (optional stretch, rejected for now — the old commits

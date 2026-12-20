@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lab is deferred to a separate future project. Remaining phases: deep mastery &
   interview defense, professional-practices lab (resilience, load, incident response
   on the existing stack) and final portfolio/publication.
+- Repository name aligned with GitLab: GitHub repo renamed `ci-cd-pipeline-labs` →
+  `repo2` (GitHub redirects preserved); README badges/links updated.
 
 ## [1.2.0] - 2026-12-20
 
@@ -76,8 +78,8 @@ Production release: CD over SSH, hardening, observability and portfolio packagin
   endpoints protected by `X-API-Key`), CI pipeline on GitHub Actions and GitLab CI,
   container image published to Docker Hub, GHCR and GitLab Container Registry.
 
-[Unreleased]: https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/releases/tag/v1.2.0
-[1.1.0]: https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/releases/tag/v1.1.0
-[1.0.1]: https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/releases/tag/v1.0.1
-[1.0.0]: https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/releases/tag/v1.0.0
+[Unreleased]: https://github.com/ericksuper8000-source/repo2/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ericksuper8000-source/repo2/releases/tag/v1.2.0
+[1.1.0]: https://github.com/ericksuper8000-source/repo2/releases/tag/v1.1.0
+[1.0.1]: https://github.com/ericksuper8000-source/repo2/releases/tag/v1.0.1
+[1.0.0]: https://github.com/ericksuper8000-source/repo2/releases/tag/v1.0.0

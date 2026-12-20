@@ -1,7 +1,7 @@
 # CI/CD Pipeline Labs — Deploy Journal
 
-[![CI Pipeline](https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ericksuper8000-source/ci-cd-pipeline-labs)](https://github.com/ericksuper8000-source/ci-cd-pipeline-labs/releases)
+[![CI Pipeline](https://github.com/ericksuper8000-source/repo2/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/ericksuper8000-source/repo2/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ericksuper8000-source/repo2)](https://github.com/ericksuper8000-source/repo2/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > **Deploy Journal** — a small FastAPI + PostgreSQL deployment-history service, shipped
@@ -88,8 +88,8 @@ flowchart LR
 ## Quickstart (run it locally)
 
 ```bash
-git clone https://github.com/ericksuper8000-source/ci-cd-pipeline-labs.git
-cd ci-cd-pipeline-labs
+git clone https://github.com/ericksuper8000-source/repo2.git
+cd repo2
 cp .env.example .env
 # Alertmanager mounts a local password file; create a non-secret placeholder
 printf 'local-dev-only\n' > monitoring/alertmanager/smtp_password

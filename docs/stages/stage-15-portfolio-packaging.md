@@ -9,7 +9,7 @@
 > Publication); interview rehearsal → **Phase 17** (Deep Mastery & Interview
 > Defense); professional practices evidence → **Phase 18** (Professional Practices
 > Lab). The Kubernetes/GitOps lab moved to a future separate project (Project 2).
-> Repo renamed `ci-cd-pipeline-labs`; release **v1.2.0** with GitHub Releases for all
+> Repo renamed `repo2` on GitHub (aligned with GitLab; was `ci-cd-pipeline-labs`); release **v1.2.0** with GitHub Releases for all
 > four tags; internal AI/planning docs moved out of the public repo; gitleaks clean
 > (419 commits, 0 leaks); GitLab stays a private backup/validation mirror. Evidence:
 > GitHub Releases page, tagged commit `b5277e0`, CI runs 50663935754 (develop) +
@@ -68,11 +68,12 @@ of their attention before they decide whether to invite you to a technical inter
       `master` (`b5277e0`) pushed to github + gitlab; GitHub Releases created for all
       four (v1.2.0 = latest). Tag pipeline run **50664638522 = success** incl.
       `smoke-test` (`latest` republished to 3 registries) → deploy journal id 18.
-- [x] Remove `nuevo.py`; rename repo to `ci-cd-pipeline-labs` — `nuevo.py` deleted in
-      `b5277e0`; GitHub repo renamed via API (`ericksuper8000-source/proyecto1` →
-      `ericksuper8000-source/ci-cd-pipeline-labs`, GitHub redirects preserved),
-      `git remote` URL + `docs/environment.md`/`AGENTS.md` updated; GitLab mirror
-      decision deferred to Session 2 per ADR-0014.
+- [x] Remove `nuevo.py`; rename repo — `nuevo.py` deleted in `b5277e0`; GitHub repo
+      renamed via API (`ericksuper8000-source/proyecto1` → `ci-cd-pipeline-labs`, then
+      aligned with the GitLab project name as **`repo2`** on 2026-12-20 by student
+      decision; GitHub redirects preserved), `git remote` URL +
+      `docs/environment.md`/`AGENTS.md` updated; GitLab mirror decision resolved in
+      Session 2 per ADR-0014 (private backup/validation mirror).
 
 ### Session 2 — Curation (ADR-0014) (2026-12-20, COMPLETE)
 
@@ -93,7 +94,7 @@ of their attention before they decide whether to invite you to a technical inter
 - [x] Resolve the GitLab decision — **GitLab stays a private backup/validation
       mirror** (confirmed private: GitLab API returns 404 unauthenticated; no API token
       available in this environment to flip visibility programmatically). The public
-      curated portfolio lives on **GitHub** (`ericksuper8000-source/ci-cd-pipeline-labs`);
+      curated portfolio lives on **GitHub** (`ericksuper8000-source/repo2`);
       no doc claims a public GitLab mirror (README v2 lists GitLab CI as validation
       mirror and GitLab Registry as the third image registry). Making GitLab public
       later is an optional manual step in GitLab → Settings → General → Visibility
@@ -152,7 +153,7 @@ of their attention before they decide whether to invite you to a technical inter
 
 ### Evidence
 
-- [x] Public README v2 live on GitHub (`ericksuper8000-source/ci-cd-pipeline-labs`)
+- [x] Public README v2 live on GitHub (`ericksuper8000-source/repo2`)
 - [x] Releases + tags + LICENSE + CHANGELOG (v1.0.0, v1.0.1, v1.1.0, v1.2.0; MIT)
 - [→] Demo video link — **moved to Phase 19** (after professional practices)
 - [x] gitleaks clean report (`screenshots/stage-15/session-2/01-gitleaks-full-history.txt`)
