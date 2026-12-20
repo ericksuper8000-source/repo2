@@ -703,6 +703,17 @@ stages — it tells you exactly where the project is and what to do next.
   execution-plan Phase 14 all ticked ✅; README/AGENTS/environment/stages index
   updated; memory synced. No infrastructure change on the server in this session
   besides the dashboard JSON copy.
+- **2026-12-20 — pushed + promoted (student-authorized):** commit `36cac7e` (Phase 14
+  Sessions 3–4: email alerts + drill evidence, logs runbook, Phase 14 close, dashboard
+  fix, screenshots, docs; 25 files) pushed to `github` + `gitlab` (`develop`); memory
+  verified 0 drift first (one README sentence fixed); local gates green (pytest 45
+  passed/5 skipped, flake8/black/ruff/mypy clean); staged diff free of secrets/IPs.
+  GitHub Actions run **50658217616 success** (lint/test/security/docker/**deploy**) →
+  CD auto-deploy `/opt/repo2` `IMAGE_TAG=36cac7e9`, journal **id 13**
+  (`github-actions`); 9 repo2 containers up, production healthy. `master`
+  fast-forwarded `f4578e9→36cac7e` on both remotes; six refs verified at `36cac7e`,
+  parity empty. This traceability commit is pushed the same way (its tag auto-deploys
+  next, expected journal id 14).
 
 ---
 

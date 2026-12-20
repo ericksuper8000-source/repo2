@@ -79,6 +79,39 @@ the canonical concept explanations; Session 07 for the v4 process definition.
 
 ---
 
+## 2026-12-20 — Pushed: develop `36cac7e` to both remotes, CI/CD run 50658217616 green (deploy journal id 13), promoted to `master`
+
+**Phase / Stage:** publication of Phase 14 Sessions 3–4 work (email alerts + drill,
+logs runbook, Phase 14 close, screenshots, README/doc refresh), at the student's
+explicit request ("actualiza todos los archivos de memoria… sube el código de develop
+a los repos externos, corre las pruebas unitarias y pasa el código a master"). Branch
+discipline kept: committed on `develop` first; `master` advanced by fast-forward only.
+
+- **Memory/README verified first:** 82 files hash-compared with
+  `E:\Datos\IA\CICD - Project` → 0 drift; fixed one residual README sentence
+  ("Sessions 1–3" → "Sessions 1–4") and re-synced.
+- **Local gates before commit:** `pytest -q` → **45 passed, 5 skipped**; `flake8`,
+  `black --check`, `ruff check`, `mypy` → all clean. Remote freshness verified first
+  (`git fetch` ×2: all refs at `f4578e9`, ancestor checks true). Staged diff checked:
+  no `.env`/keys/smtp_password, no server IP, no SMTP secret in any staged text.
+- **Commit `36cac7e`** ("docs(stage-14): complete sessions 3-4 …", 25 files: alerts
+  rules/blackbox/alertmanager email, dashboard fix, runbook-logs, session-3/4
+  evidence incl. 4 PNG screenshots, docs) pushed to **`github` and `gitlab`**
+  (`develop`).
+- **GitHub Actions run 50658217616 = success**: `lint`, `test`, `security`, `docker`,
+  **`deploy`** green (`smoke-test` skipped by design). CD auto-deployed image
+  `36cac7e9` to `/opt/repo2` → journal **id 13** (`success`, `github-actions`);
+  server verified: 9 repo2 containers up, local + public `/health` ok, production
+  `caja-chica-bot` healthy.
+- **`master` promotion:** `git push <remote> develop:master` fast-forward
+  (`f4578e9→36cac7e`) on **both** remotes; local `master` updated; six refs verified
+  at `36cac7e`, content parity diffs empty.
+- This traceability commit (current image/journal references updated: `36cac7e9`,
+  journal ids 1–13) is pushed the same way (`develop` + `master`, both remotes); its
+  own push auto-deploys its tag next (expected journal id 14).
+
+---
+
 ## 2026-12-20 — Stage 14 Session 4 COMPLETE → PHASE 14 CLOSED: logs runbook, Loki deferred, real dashboard/status/rules screenshots, report + close-out
 
 **Phase / Stage:** Phase 14 — Observability & Alerting · Stage 14 Session 4 —
