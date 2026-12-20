@@ -115,14 +115,15 @@ C:\Repo2\
 ```
 
 Branches: `master` (stable) and `develop` (integration).
-Remotes: `github` (https://github.com/ericksuper8000-source/proyecto1.git) and
+Remotes: `github` (https://github.com/ericksuper8000-source/ci-cd-pipeline-labs.git —
+renamed from `proyecto1` on 2026-12-20, GitHub keeps redirects) and
 `gitlab` (git@gitlab.com:ericksuper80-group/repo2.git).
 
 ## External Services (free tier)
 
 | Service | Account / resource | Purpose |
 |---|---|---|
-| GitHub | `ericksuper8000-source` / repo `proyecto1` | Hosting + Actions |
+| GitHub | `ericksuper8000-source` / repo `ci-cd-pipeline-labs` (renamed from `proyecto1`, 2026-12-20) | Hosting + Actions |
 | GitLab | `ericksuper80-group` / repo `repo2` | Hosting + CI |
 | Docker Hub | `erickdev8` / image `mi-app` | Registry 1 |
 | GHCR | `ghcr.io/ericksuper8000-source/mi-app` | Registry 2 |

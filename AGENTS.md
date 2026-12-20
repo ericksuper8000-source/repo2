@@ -727,9 +727,9 @@ the student asks for a different angle. Consistency across sessions is the goal.
 
 - `commit` stores a local snapshot; `push` sends commits to a remote. It does not upload
   uncommitted working-tree changes or ignored files.
-- Remotes: `github` (`proyecto1`, main, full pipeline/publishing) and `gitlab` (`repo2`,
-  mirror, validation-only). No `origin`; push explicitly to each. `develop` = work branch;
-  `master` = stable/showcase.
+- Remotes: `github` (`ci-cd-pipeline-labs`, renamed from `proyecto1` 2026-12-20; main,
+  full pipeline/publishing) and `gitlab` (`repo2`, mirror, validation-only). No `origin`;
+  push explicitly to each. `develop` = work branch; `master` = stable/showcase.
 - Normal: `status` → `add` intended → `commit` → `fetch github` → `push github develop`.
   Push triggers GitHub workflow (`on.push.develop`); lint/test/security run, docker only if
   all pass. Local = rehearsal; remote CI = official verdict.
