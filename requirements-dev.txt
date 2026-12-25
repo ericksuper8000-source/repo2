@@ -3,7 +3,7 @@ pytest==9.2.0
 httpx==0.29.0
 coverage==7.18.0
 pytest-cov==7.1.0
-ruff==0.17.7
+ruff==0.17.8
 black==26.12.0
 flake8==7.5.0
 mypy==2.5.0
