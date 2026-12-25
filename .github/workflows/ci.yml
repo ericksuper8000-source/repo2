@@ -153,7 +153,7 @@ jobs:
         run: echo "${{ secrets.GITLAB_TOKEN }}" | docker login registry.gitlab.com -u "${{ secrets.GITLAB_USERNAME }}" --password-stdin
 
       - name: Configurar QEMU (emulacion arm64)
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
