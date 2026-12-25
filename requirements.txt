@@ -1,6 +1,6 @@
-﻿# Runtime dependencies for the Deploy Journal app.
+# Runtime dependencies for the Deploy Journal app.
 # Pinned (==) for reproducibility: the pipeline installs from this file.
-fastapi==0.168.1
+fastapi==0.168.4
 uvicorn==0.58.0
 psycopg[binary]==3.3.10
 jinja2==3.1.6
