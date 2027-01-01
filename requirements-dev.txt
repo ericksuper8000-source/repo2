@@ -1,7 +1,7 @@
 # Development/test dependencies (pinned).
 pytest==9.2.0
 httpx==0.29.0
-coverage==7.18.0
+coverage==7.18.1
 pytest-cov==7.1.0
 ruff==0.17.7
 black==26.12.0
